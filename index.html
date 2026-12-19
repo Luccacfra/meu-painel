@@ -361,6 +361,13 @@ i.e-l0{background:var(--l0)}i.e-l1{background:var(--l1)}i.e-l2{background:var(--
 .e-sug{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}.e-sug::-webkit-scrollbar{display:none}.e-sug button{flex:none;min-height:34px;font-size:13px}
 textarea.e-ta{min-height:72px}
 #east button{padding:0 4px;font-size:15px}
+/* primeiro uso */
+body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
+.o-top{padding-top:18px}.o-top h1{margin-top:14px}
+.o-dots{display:flex;gap:6px;margin-top:8px}.o-dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.o-dots i.on{background:var(--teal)}
+.o-box{margin-top:16px}.o-box h2{margin-top:0}
+.o-chips{margin-top:12px}
+.o-nenhum{width:100%;margin-top:12px}.o-nenhum[aria-pressed=true]{background:var(--teal);color:var(--on);border-color:var(--teal)}
 </style>
 </head>
 <body>
@@ -385,7 +392,7 @@ textarea.e-ta{min-height:72px}
 
 <script>
 {
-const VERSAO='16 · 19/12';
+const VERSAO='17 · 19/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -412,6 +419,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(PADRAO)}catch(e){S=
 if(!Array.isArray(S.cats))S.cats=[];
 PADRAO.cats.forEach(c=>{if(!S.cats.some(x=>x.n===c.n))S.cats.push({...c})});
 if(!S.atalhos)S.atalhos=structuredClone(PADRAO.atalhos);
+if(S.onbOk==null)S.onbOk=!!(S.iniDef||S.lanc?.length||S.inv?.length||S.tarefas?.length);
 // primeiro dia de trabalho agora é uma data exata
 if(S.expediente&&S.expediente.comeco==='2027-01')S.expediente.comeco='2027-01-11';
 if(!S.v13){S.v13=1;if(!S.atalhos.some(a=>a.n==='Spotify'))S.atalhos.push({n:'Spotify',cat:'Streaming'})}
@@ -441,7 +449,8 @@ const conta1=()=>S.contas[0]?.id||'Conta';
 const ehConta=c=>S.contas.some(x=>x.id===c);
 const nomeCart=c=>c==='VA'?'Vale-alim.':c==='VT'?'Vale-transp.':c==='Cartão'?'Cartão':c==='-'?'Não saiu de conta':(S.contas.find(x=>x.id===c)?.nome||c);
 // seletor de contas/carteiras em chips
-const pick=(id,sel,extra=[])=>`<div class="chips" id="${id}">${[...S.contas.map(c=>c.id),...extra].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===sel}">${esc(nomeCart(c))}</button>`).join('')}</div>`;
+const usaCart=c=>c==='Cartão'?S.cartoes.length>0:(c==='VA'||c==='VT')?S.vales?.[c]!==false:true;
+const pick=(id,sel,extra=[])=>`<div class="chips" id="${id}">${[...S.contas.map(c=>c.id),...extra.filter(usaCart)].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===sel}">${esc(nomeCart(c))}</button>`).join('')}</div>`;
 const liga=(id,cb)=>frm.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{frm.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.c)});
 
 // ---------- dias úteis (feriados nacionais) ----------
@@ -845,7 +854,7 @@ function telaFin(){
   ${cab('Finanças')}${subnav}
   <div class="hero${S.ocultar?' priv':''}"><div class="hh"><p>Saldo total nas carteiras</p><button class="olho" id="olho" aria-pressed="${!!S.ocultar}" aria-label="${S.ocultar?'Mostrar':'Ocultar'} valores"><svg viewBox="0 0 24 24">${IC[S.ocultar?'olhoX':'olho']}</svg></button></div>
     <div class="big sens">${brl(saldoContas()+saldoCarteira('VA')+saldoCarteira('VT'))}</div>
-    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div><div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div></div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
+    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   ${kpi}
@@ -862,6 +871,7 @@ function telaFin(){
 
 let cardSel='';
 function telaCartao(){
+  if(!S.cartoes.length)return `<div class="empty" style="margin-top:16px"><p><b>Nenhum cartão de crédito.</b></p><p class="mut">Se começar a usar um, cadastre aqui com o dia de fechamento e de vencimento.</p><button class="pri" id="novoCartao" style="margin-top:12px">+ Cartão</button></div>`;
   if(!S.cartoes.some(c=>c.id===cardSel))cardSel=cc1();
   const h=hoje(),c=cartaoDe(cardSel),abertas=faturas(c.id).filter(f=>!S.pagas[f.key]),atual=abertas[0];
   const doCard=l=>l.cart==='Cartão'&&l.tipo==='out'&&cartaoDe(l.cc).id===c.id;
@@ -1676,6 +1686,9 @@ function telaAj(){
   return `${cab('Ajustes')}
   <h2>Tema</h2>
   <div class="seg" id="segTema">${['auto','claro','escuro'].map(t=>`<button type="button" data-tema="${t}" aria-pressed="${S.tema===t}">${NOME_TEMA[t]}</button>`).join('')}</div>
+  <h2>Abas e carteiras</h2>
+  <div class="list">${[['trab','Trabalho'],['est','Estudos']].map(([k,n])=>`<div class="it"><div class="grow">Aba ${n}</div><div class="seg" style="min-width:180px">${['1','0'].map(v=>`<button type="button" data-aba="${k}|${v}" aria-pressed="${(S.abas?.[k]!==false)===(v==='1')}">${v==='1'?'Mostrar':'Esconder'}</button>`).join('')}</div></div>`).join('')}
+  ${[['VA','Vale-alimentação'],['VT','Vale-transporte']].map(([k,n])=>`<div class="it"><div class="grow">${n}</div><div class="seg" style="min-width:180px">${['1','0'].map(v=>`<button type="button" data-vale="${k}|${v}" aria-pressed="${(S.vales?.[k]!==false)===(v==='1')}">${v==='1'?'Uso':'Não uso'}</button>`).join('')}</div></div>`).join('')}</div>
   <h2>Expediente</h2>
   <div class="two"><div><label for="eI">Início</label><input id="eI" type="time" value="${S.expediente.ini}"></div><div><label for="eF">Fim</label><input id="eF" type="time" value="${S.expediente.fim}"></div></div>
   <label>Dias de trabalho</label><div class="chips" id="eD">${[1,2,3,4,5,6,0].map(w=>`<button type="button" data-wd="${w}" aria-pressed="${S.expediente.dias.includes(w)}">${SEM[w]}</button>`).join('')}</div>
@@ -1716,6 +1729,10 @@ function telaAj(){
 
 function render(){
   cacheRend={};cacheFat={};
+  document.body.classList.toggle('onb',!S.onbOk);
+  if(!S.onbOk){$('#app').innerHTML=telaOnb();return}
+  if(S.abas?.[aba]===false)aba='fin';
+  document.querySelectorAll('nav button').forEach(b=>b.hidden=S.abas?.[b.dataset.tab]===false);
   gerarRecs();
   const T={fin:telaFin,inv:telaInv,aj:telaAj,trab:telaTrab,
     est:telaEst};
@@ -1732,6 +1749,67 @@ function badge(){
   const n=pendHoje(),bd=$('#bdg');bd.hidden=!n;bd.textContent=n;
   bd.parentElement[n?'setAttribute':'removeAttribute']('aria-label','Trabalho, '+n+' pendente'+(n>1?'s':''));
 }
+
+// ---------- primeiro uso ----------
+const BANCOS=['Nubank','Itaú','Bradesco','Banco do Brasil','Caixa','Santander','Inter','Mercado Pago','C6 Bank','PicPay','Sicoob','Sicredi'];
+const PASSOS=['bancos','cartoes','vales','trab','est'];
+let onb={p:0,bancos:[],cartoes:[],vales:[],trab:null,ini:'08:00',fim:'17:00',dias:[1,2,3,4,5],jaTrab:true,comeco:'',est:null};
+function telaOnb(){
+  const o=onb,passo=PASSOS[o.p],chips=(id,lista,sel)=>`<div class="chips o-chips" id="${id}">${lista.map(n=>`<button type="button" data-o="${esc(n)}" aria-pressed="${sel.includes(n)}">${esc(n)}</button>`).join('')}</div>`;
+  const sn=(id,v,nao)=>`<div class="seg" id="${id}"><button type="button" data-v="1" aria-pressed="${v===true}">Sim</button><button type="button" data-v="0" aria-pressed="${v===false}">${nao||'Não'}</button></div>`;
+  let corpo='',pode=true;
+  if(passo==='bancos'){const extras=o.bancos.filter(b=>!BANCOS.includes(b));
+    corpo=`<h2>Em quais bancos você tem conta?</h2><p class="mut">Pode marcar mais de um. Cada um vira uma conta no app.</p>${chips('oBan',[...BANCOS,...extras],o.bancos)}
+    <div class="row" style="margin-top:10px"><input id="oOutro" placeholder="Outro banco" style="flex:1"><button type="button" class="ghost" id="oAdd">Adicionar</button></div>`;pode=o.bancos.length>0}
+  if(passo==='cartoes'){const lista=[...new Set([...o.bancos,...BANCOS])];
+    corpo=`<h2>Usa cartão de crédito?</h2><p class="mut">Marque os cartões. As datas de fechamento e vencimento você coloca depois, na aba Cartão.</p>${chips('oCar',lista,o.cartoes)}
+    <button type="button" class="ghost o-nenhum" id="oSemCar" aria-pressed="${o.cartoes.length===0&&o.semCar===true}">Não uso cartão de crédito</button>`;pode=o.cartoes.length>0||o.semCar===true}
+  if(passo==='vales'){corpo=`<h2>Recebe algum vale?</h2><p class="mut">Cada vale vira uma carteira separada, com saldo próprio.</p>${chips('oVal',['Vale-alimentação','Vale-transporte'],o.vales)}
+    <button type="button" class="ghost o-nenhum" id="oSemVal" aria-pressed="${o.vales.length===0&&o.semVal===true}">Não recebo vale</button>`;pode=o.vales.length>0||o.semVal===true}
+  if(passo==='trab'){corpo=`<h2>Você trabalha?</h2><p class="mut">A aba Trabalho é uma agenda das tarefas e do horário do trabalho.</p>${sn('oTr',o.trab)}
+    ${o.trab===true?`<div class="two"><div><label for="oIni">Entrada</label><input id="oIni" type="time" value="${o.ini}"></div><div><label for="oFim">Saída</label><input id="oFim" type="time" value="${o.fim}"></div></div>
+      <label>Dias de trabalho</label><div class="chips" id="oDias">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" aria-pressed="${o.dias.includes(d)}">${SEM[d]}</button>`).join('')}</div>
+      <label>Já trabalha ou vai começar?</label>${sn('oJa',o.jaTrab,'Vou começar')}
+      ${o.jaTrab===false?`<label for="oCom">Primeiro dia</label><input id="oCom" type="date" value="${o.comeco||''}">`:''}`
+    :o.trab===false?'<p class="note">Tudo bem! A aba Trabalho fica escondida. Se precisar, dá pra mostrar de novo em Ajustes.</p>':''}`;
+    pode=o.trab===false||(o.trab===true&&o.dias.length>0&&(o.jaTrab||!!o.comeco))}
+  if(passo==='est'){corpo=`<h2>Você estuda?</h2><p class="mut">Faculdade, curso, concurso, idioma… A aba Estudos organiza matérias, revisões e provas.</p>${sn('oEs',o.est)}
+    ${o.est===false?'<p class="note">A aba Estudos fica escondida. Dá pra mostrar de novo em Ajustes.</p>':''}`;pode=o.est!=null}
+  return `<div class="o-top"><p class="mut">Passo ${o.p+1} de ${PASSOS.length}</p><div class="o-dots">${PASSOS.map((_,i)=>`<i class="${i<=o.p?'on':''}"></i>`).join('')}</div>
+    ${o.p===0?'<h1>Bem-vindo! Vamos deixar o app do seu jeito.</h1><p class="mut">Leva um minuto. Tudo fica salvo só neste celular.</p>':''}</div>
+    <div class="inv o-box">${corpo}</div>
+    <div class="row" style="margin-top:16px">${o.p?'<button type="button" class="ghost" id="oVolta">Voltar</button>':''}<span style="flex:1"></span><button type="button" class="pri" id="oVai"${pode?'':' disabled'}>${o.p===PASSOS.length-1?'Começar':'Continuar'}</button></div>`;
+}
+function fimOnb(){
+  const o=onb;
+  S.contas=o.bancos.map((n,i)=>({id:i?uid():'Conta',nome:n,pct:0}));
+  S.saldoIni={};S.cartoes=o.cartoes.map(n=>({id:uid(),nome:n,fecha:0,vence:0}));
+  S.vales={VA:o.vales.includes('Vale-alimentação'),VT:o.vales.includes('Vale-transporte')};
+  S.abas={trab:o.trab===true,est:o.est===true};
+  if(o.trab)S.expediente={ini:o.ini,fim:o.fim,dias:o.dias,comeco:o.jaTrab?hoje():o.comeco};
+  S.onbOk=true;aba='fin';sub='res';salvar();render();scrollTo(0,0);
+}
+$('#app').addEventListener('click',e=>{
+  if(S.onbOk)return;const t=e.target.closest('button');if(!t)return;const o=onb;
+  const tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
+  if(t.closest('#oBan'))o.bancos=tog(o.bancos,t.dataset.o);
+  if(t.id==='oAdd'){const n=$('#oOutro').value.trim();if(n&&!o.bancos.includes(n))o.bancos.push(n)}
+  if(t.closest('#oCar')){o.cartoes=tog(o.cartoes,t.dataset.o);o.semCar=false}
+  if(t.id==='oSemCar'){o.cartoes=[];o.semCar=true}
+  if(t.closest('#oVal')){o.vales=tog(o.vales,t.dataset.o);o.semVal=false}
+  if(t.id==='oSemVal'){o.vales=[];o.semVal=true}
+  if(t.closest('#oTr'))o.trab=t.dataset.v==='1';
+  if(t.closest('#oJa'))o.jaTrab=t.dataset.v==='1';
+  if(t.closest('#oDias')){const d=+t.dataset.d;o.dias=tog(o.dias,d)}
+  if(t.closest('#oEs'))o.est=t.dataset.v==='1';
+  if(t.id==='oVolta')o.p--;
+  if(t.id==='oVai'){if(o.p===PASSOS.length-1)return fimOnb();o.p++;scrollTo(0,0)}
+  render();
+});
+$('#app').addEventListener('change',e=>{
+  if(S.onbOk)return;const t=e.target;
+  if(t.id==='oIni')onb.ini=t.value;if(t.id==='oFim')onb.fim=t.value;if(t.id==='oCom'){onb.comeco=t.value;render()}
+});
 
 // ---------- formulários ----------
 const dlg=$('#dlg'),frm=$('#frm');
@@ -2155,6 +2233,8 @@ $('#app').addEventListener('click',async e=>{
   if(t.id==='novoInv')abrirInv();
   if(t.id==='defIni')abrirIni();
   if(t.id==='novoFx')abrirFixo();
+  if(t.dataset.aba){const[k,v]=t.dataset.aba.split('|');S.abas={...(S.abas||{}),[k]:v==='1'};salvar();render()}
+  if(t.dataset.vale){const[k,v]=t.dataset.vale.split('|');S.vales={...(S.vales||{}),[k]:v==='1'};salvar();render()}
   if(t.dataset.eteto){const x=S.tetos.find(y=>y.id===t.dataset.eteto);if(x)abrirTeto(x)}
   if(t.dataset.ecat!=null)abrirCat(+t.dataset.ecat);
   if(t.id==='atualizar'){t.textContent='Atualizando…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(err){}location.reload()}
