@@ -1,5 +1,5 @@
 // Troque a versão a cada atualização do app para o celular baixar os arquivos novos
-const V = 'painel-v6';
+const V = 'painel-v7';
 const ARQ = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
