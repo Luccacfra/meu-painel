@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meu painel</title>
-<meta name="claude:search" content="App pessoal de organização em bege e off-white, com tema claro e escuro. Na aba de finanças: entradas e gastos por carteira, atalhos, contas fixas, cartão parcelado, previsão do mês, regra 50/30/20 e gráfico por categoria; na de investimentos, rendimento em % do CDI e meta de reserva de emergência. Inclui agenda de trabalho com tarefas por dia e prazos. Lembra um app de controle financeiro e de tarefas no celular.">
+<meta name="claude:search" content="App pessoal de organização em bege e off-white, com tema claro e escuro. Na aba de finanças: entradas e gastos por carteira, atalhos, contas fixas, cartão parcelado, previsão do mês, regra 50/30/20 e gráfico por categoria; na de investimentos, rendimento em % do CDI, resgates para a conta e meta de reserva de emergência. Inclui agenda de trabalho com tarefas por dia e prazos. Lembra um app de controle financeiro e de tarefas no celular.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#fbf9f5">
 <link rel="manifest" href="manifest.json">
@@ -179,11 +179,12 @@ function calcInv(v,ate){
   const cdiDia=Math.pow(1+S.cdi/100,1/252)-1;
   const teto=v.teto>0?Math.min(v.valor,v.teto):v.valor,exc=v.valor-teto;
   const f=p=>Math.pow(1+cdiDia*p/100,du);
-  const bruto=teto*f(v.pct)+exc*f(v.pctAcima||100);
-  const rend=bruto-v.valor;
+  const fr=(v.resg||[]).filter(x=>x.data<=ate).reduce((m,x)=>m*(1-x.f),1);
+  const bruto=(teto*f(v.pct)+exc*f(v.pctAcima||100))*fr;
+  const rend=bruto-v.valor*fr;
   const iof=dc<30?rend*(IOF[Math.max(0,dc-1)]||0)/100:0;
   const ir=(rend-iof)*aliqIR(dc)/100;
-  return{du,dc,bruto,rend,iof,ir,liq:bruto-iof-ir,diaHoje:teto*f(v.pct)*cdiDia*v.pct/100+exc*f(v.pctAcima||100)*cdiDia*(v.pctAcima||100)/100,
+  return{du,dc,bruto,rend,iof,ir,liq:bruto-iof-ir,diaHoje:fr*(teto*f(v.pct)*cdiDia*v.pct/100+exc*f(v.pctAcima||100)*cdiDia*(v.pctAcima||100)/100),fr,
     aa:(Math.pow(1+cdiDia*v.pct/100,252)-1)*100};
 }
 
@@ -204,7 +205,7 @@ const cab=t=>`<div class="cab"><h1>${t}</h1><button class="tema" id="tgTema" ari
 let aba='fin';
 let mes=(()=>{const d=new Date();return{a:d.getFullYear(),m:d.getMonth()}})();
 const doMes=l=>{const d=dt(l.data);return d.getFullYear()===mes.a&&d.getMonth()===mes.m};
-const saldoCarteira=c=>(S.saldoIni[c]||0)+S.lanc.filter(l=>l.cart===c).reduce((s,l)=>s+(l.tipo==='in'?l.valor:-l.valor),0);
+const saldoCarteira=c=>(S.saldoIni[c]||0)+S.lanc.filter(l=>l.cart===c).reduce((s,l)=>s+(l.tipo==='in'||l.tipo==='res'?l.valor:-l.valor),0);
 
 // ---------- meses, contas fixas e cartão ----------
 const mkS=s=>s.slice(0,7);
@@ -303,9 +304,9 @@ function telaFin(){
     <button class="ghost" id="novoFx" style="width:100%;margin-top:8px">+ Conta fixa</button>`;
 
   const lista=ls.length?`<div class="list">${ls.map(l=>{
-    const pag=l.tipo==='pag',cor=l.tipo==='in'?'var(--teal)':pag?'var(--mut)':corCat(l.cat);
+    const pag=l.tipo==='pag',res=l.tipo==='res',mais=l.tipo==='in'||res,cor=mais?'var(--teal)':pag?'var(--mut)':corCat(l.cat);
     const onde=l.cart==='Cartão'?'cartão'+(l.parc?' '+l.parc:''):esc(l.cart);
-    return `<div class="it"><span class="dot" style="background:${cor}"></span><div class="grow"><div>${esc(l.desc||l.cat)}${l.fx?'<span class="tag">fixa</span>':''}</div><div class="mut">${fmtData(l.data)} · ${esc(l.cat)} · ${onde}</div></div><span class="v ${l.tipo==='in'?'in':'out'}">${l.tipo==='in'?'+':'−'} ${brl(l.valor)}</span>${pag?`<button data-despag="${l.id}">Desfazer</button>`:`<button data-edit="${l.id}" aria-label="Editar">Editar</button>`}</div>`}).join('')}</div>`
+    return `<div class="it"><span class="dot" style="background:${cor}"></span><div class="grow"><div>${esc(l.desc||l.cat)}${l.fx?'<span class="tag">fixa</span>':''}</div><div class="mut">${fmtData(l.data)} · ${esc(l.cat)} · ${onde}</div></div><span class="v ${mais?'in':'out'}">${mais?'+':'−'} ${brl(l.valor)}</span>${res?`<button data-desres="${l.id}">Desfazer</button>`:pag?`<button data-despag="${l.id}">Desfazer</button>`:`<button data-edit="${l.id}" aria-label="Editar">Editar</button>`}</div>`}).join('')}</div>`
     :`<div class="empty"><p><b>Nada lançado neste mês.</b></p><p class="mut">Use os botões abaixo para registrar uma entrada ou um gasto.</p></div>`;
   return `
   ${cab('Finanças')}
@@ -324,19 +325,20 @@ function telaFin(){
 
 function telaInv(){
   const t=hoje();
-  const cards=S.inv.map(v=>{const r=calcInv(v,t);return `
+  const ativos=S.inv.filter(v=>!v.fechado),fechados=S.inv.length-ativos.length;
+  const cards=ativos.map(v=>{const r=calcInv(v,t),tr=(v.resg||[]).reduce((s,x)=>s+x.valor,0);return `
    <div class="inv"><div class="top"><b>${esc(v.nome)}${v.reserva?'<span class="tag">reserva</span>':''}</b><span class="mut">${v.pct}% do CDI · ≈ ${r.aa.toFixed(1).replace('.',',')}% a.a.</span></div>
-   <div class="g"><div><span class="mut">Aplicado</span><b>${brl(v.valor)}</b></div><div><span class="mut">Valor bruto hoje</span><b>${brl(r.bruto)}</b></div>
+   <div class="g"><div><span class="mut">Aplicado${r.fr<1?' (restante)':''}</span><b>${brl(v.valor*r.fr)}</b></div><div><span class="mut">Valor bruto hoje</span><b>${brl(r.bruto)}</b></div>
    <div><span class="mut">Rendeu (bruto)</span><b class="in">${brl(r.rend)}</b></div><div><span class="mut">Líquido se resgatar</span><b>${brl(r.liq)}</b></div>
    <div><span class="mut">Rende por dia útil</span><b>${brl(r.diaHoje)}</b></div><div><span class="mut">IR atual</span><b>${aliqIR(r.dc).toString().replace('.',',')}%${r.iof>0?' + IOF':''}</b></div></div>
-   <p class="note">Desde ${fmtData(v.data)}: ${r.du} dias úteis, ${r.dc} corridos.${v.venc?' Liberado em '+fmtData(v.venc)+'.':' Liquidez diária.'}${v.teto>0?' Acima de '+brl(v.teto)+' rende '+(v.pctAcima||100)+'% do CDI.':''}</p>
-   <div class="row" style="margin-top:10px"><button class="ghost" data-einv="${v.id}">Editar</button></div></div>`}).join('');
-  const tot=S.inv.reduce((s,v)=>s+calcInv(v,t).bruto,0);
+   <p class="note">Desde ${fmtData(v.data)}: ${r.du} dias úteis, ${r.dc} corridos.${v.venc?' Liberado em '+fmtData(v.venc)+'.':' Liquidez diária.'}${v.teto>0?' Acima de '+brl(v.teto)+' rende '+(v.pctAcima||100)+'% do CDI.':''}${tr?' Já resgatou '+brl(tr)+'.':''}</p>
+   <div class="row" style="margin-top:10px"><button class="pri" data-resg="${v.id}">Resgatar</button><button class="ghost" data-einv="${v.id}">Editar</button></div></div>`}).join('')+(fechados?`<p class="note">${fechados} investimento${fechados>1?'s':''} totalmente resgatado${fechados>1?'s':''}. Para reabrir, desfaça o resgate nos lançamentos.</p>`:'');
+  const tot=ativos.reduce((s,v)=>s+calcInv(v,t).bruto,0);
   // reserva: média dos meses fechados, ou projeção do mês atual
   const fech=[];for(let k=S.inicio;k<mkS(t);k=proxK(k))fech.push(k);
   let media=fech.length?fech.reduce((s,k)=>s+gastoMes(k),0)/fech.length:0,base=fech.length?`média de ${fech.length} ${fech.length>1?'meses':'mês'}`:'';
   if(!media){const d=new Date().getDate(),dm=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();media=gastoMes(mkS(t))/d*dm;base='projeção deste mês'}
-  const meta=media*S.reserva.meses,cob=S.inv.filter(v=>v.reserva).reduce((s,v)=>s+calcInv(v,t).liq,0),pc=meta?Math.min(100,cob/meta*100):0;
+  const meta=media*S.reserva.meses,cob=ativos.filter(v=>v.reserva).reduce((s,v)=>s+calcInv(v,t).liq,0),pc=meta?Math.min(100,cob/meta*100):0;
   const reserva=`<h2>Reserva de emergência</h2><div class="inv">
     ${media?`<span class="mut">Guardado para imprevistos</span><div class="big2">${brl(cob)} <span class="mut" style="font-size:15px;font-weight:600">de ${brl(meta)}</span></div>
     <div class="bar" style="height:10px"><i style="width:${pc}%;background:${pc>=100?'#6f8a5b':'var(--teal)'}"></i></div>
@@ -518,6 +520,31 @@ function abrirFixo(f){
     S.fixos=S.fixos.filter(x=>x.id!==o.id).concat(o);salvar();dlg.close();render()};
   dlg.showModal();
 }
+function abrirResg(v){
+  const h=hoje(),ult=(v.resg||[]).reduce((m,x)=>x.data>m?x.data:m,v.data),r=calcInv(v,h);
+  const preso=v.venc&&h<v.venc;
+  frm.innerHTML=`<h2 style="margin-top:0">Resgatar de ${esc(v.nome)}</h2>
+   <p class="mut">Disponível hoje, já com IR${r.iof>0?' e IOF':''}: <b style="color:var(--ink)">${brl(r.liq)}</b></p>
+   ${preso?`<p class="note out">Atenção: esse investimento está preso até ${fmtData(v.venc)}. Lance aqui só se o banco realmente liberou.</p>`:''}
+   <label for="rv">Valor que caiu na conta (R$)</label>
+   <div class="row"><input id="rv" inputmode="decimal" required placeholder="0,00" style="flex:1"><button type="button" class="ghost" id="rTudo">Tudo</button></div>
+   <label for="rd">Data</label><input id="rd" type="date" min="${ult}" value="${h}">
+   <p class="note">O valor sai do investimento e entra no saldo da conta. Não conta como renda do mês.</p>
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" id="rx">Cancelar</button><button class="pri">Resgatar</button></div>`;
+  $('#rx').onclick=()=>dlg.close();
+  $('#rTudo').onclick=()=>{$('#rv').value=(Math.floor(calcInv(v,$('#rd').value||h).liq*100)/100).toFixed(2).replace('.',',')};
+  frm.onsubmit=e=>{e.preventDefault();
+    const d=$('#rd').value&&$('#rd').value>=ult?$('#rd').value:h,disp=calcInv(v,d).liq;
+    let w=parseFloat($('#rv').value.replace(/\./g,'').replace(',','.'));
+    if(!(w>0)){$('#rv').focus();return}
+    w=Math.min(w,Math.round(disp*100)/100);
+    const f=Math.min(1,w/disp),id=uid();
+    (v.resg??=[]).push({id,data:d,valor:w,f});
+    if(f>=0.9999)v.fechado=true;
+    S.lanc.push({id:uid(),tipo:'res',valor:w,cat:'Resgate',cart:'Conta',data:d,desc:'Resgate de '+v.nome,inv:v.id,rg:id,ts:Date.now()});
+    salvar();dlg.close();render()};
+  dlg.showModal();setTimeout(()=>$('#rv').focus(),50);
+}
 function abrirIni(){
   const n=x=>x?String(x).replace('.',','):'';
   frm.innerHTML=`<h2 style="margin-top:0">Quanto você tem hoje?</h2>
@@ -600,6 +627,9 @@ $('#app').addEventListener('click',async e=>{
   if(t.id==='novoFx')abrirFixo();
   if(t.dataset.efx)abrirFixo(S.fixos.find(x=>x.id===t.dataset.efx));
   if(t.dataset.pagar){const f=faturas().find(x=>x.k===t.dataset.pagar);if(f){S.lanc.push({id:uid(),tipo:'pag',valor:Math.round(f.v*100)/100,cat:'Fatura do cartão',cart:'Conta',data:hoje(),desc:'Fatura de '+nomeK(f.k),fat:f.k,ts:Date.now()});S.pagas[f.k]=true;salvar();render()}}
+  if(t.dataset.resg)abrirResg(S.inv.find(x=>x.id===t.dataset.resg));
+  if(t.dataset.desres){const l=S.lanc.find(x=>x.id===t.dataset.desres),v=l&&S.inv.find(x=>x.id===l.inv);
+    if(l){if(v){v.resg=(v.resg||[]).filter(x=>x.id!==l.rg);v.fechado=false}S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
   if(t.dataset.despag){const l=S.lanc.find(x=>x.id===t.dataset.despag);if(l){delete S.pagas[l.fat];S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
   if(t.dataset.rm){S.reserva.meses=+t.dataset.rm;salvar();render()}
   if(t.dataset.grp){const c=S.cats[+t.dataset.grp];c.g=c.g==='n'?'d':'n';salvar();render()}
