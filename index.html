@@ -284,7 +284,7 @@ nav button[aria-current=true]{font-weight:800}nav button[aria-current=true] svg{
 
 <script>
 {
-const VERSAO='13 · 19/12';
+const VERSAO='14 · 19/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -300,7 +300,7 @@ const PADRAO={
            {n:'Futebol',cat:'Lazer'},{n:'Mercado',cat:'Alimentação'},{n:'Spotify',cat:'Streaming'}],
   tiposEntrada:['Salário','Férias','13º','Vale-alimentação','Vale-transporte','Bolsa','Extra'],
   cdi:13.65,cdiData:'2026-12-03',inicio:'2026-12',saldoIni:{Conta:0,VA:0,VT:0},iniDef:false,tema:'auto',
-  tarefas:[],expediente:{ini:'08:00',fim:'17:24',dias:[1,2,3,4,5],comeco:'2027-01'},
+  tarefas:[],expediente:{ini:'08:00',fim:'17:24',dias:[1,2,3,4,5],comeco:'2027-01-11'},
   fixos:[],fxSkip:{},cartoes:[{id:'c1',nome:'Mercado Pago',fecha:0,vence:0},{id:'c2',nome:'Inter',fecha:0,vence:0}],pagas:{},reserva:{meses:6},
   contas:[{id:'Conta',nome:'Mercado Pago',pct:105},{id:'inter',nome:'Banco Inter',pct:0}],iniData:'',
   rendas:[],metas:[],ocultar:false
@@ -311,6 +311,8 @@ try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(PADRAO)}catch(e){S=
 if(!Array.isArray(S.cats))S.cats=[];
 PADRAO.cats.forEach(c=>{if(!S.cats.some(x=>x.n===c.n))S.cats.push({...c})});
 if(!S.atalhos)S.atalhos=structuredClone(PADRAO.atalhos);
+// primeiro dia de trabalho agora é uma data exata
+if(S.expediente&&S.expediente.comeco==='2027-01')S.expediente.comeco='2027-01-11';
 if(!S.v13){S.v13=1;if(!S.atalhos.some(a=>a.n==='Spotify'))S.atalhos.push({n:'Spotify',cat:'Streaming'})}
 S.cats.forEach(c=>{if(!c.g)c.g=PADRAO.cats.find(x=>x.n===c.n)?.g||'d'});
 for(const k of ['cdi','cdiData','cats','atalhos','lanc','inv','tiposEntrada','inicio','saldoIni','iniDef','tema','tarefas','expediente','fixos','fxSkip','pagas','reserva','contas','rendas','metas','ocultar'])if(S[k]==null)S[k]=structuredClone(PADRAO[k]);
@@ -845,7 +847,8 @@ function telaTrab(){
   // expediente
   const i0=minDe(E.ini),f0=minDe(E.fim),off=folga(h),fer=feriados(ag.getFullYear()).has(h);
   let pill,big,sub2,band='',estado='';
-  if(h.slice(0,7)<E.comeco){const p1=proxUtil(E.comeco+'-01'),n=diasCorridos(h,p1);
+  const p1=E.comeco?.length===7?proxUtil(E.comeco+'-01'):(E.comeco||'');
+  if(p1&&h<p1){const n=diasCorridos(h,p1);
     pill='Em breve';big=n===1?'Começa amanhã':`Começa em ${n} dias`;
     sub2=`Primeiro dia: ${dt(p1).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · das ${E.ini} às ${E.fim}, ${diasTxt()}.`}
   else if(off){const pu=proxUtil(h);pill=fer?'Feriado':'Folga';big=fer?'Hoje é feriado':'Dia de folga';sub2=`Volta ${quando(pu,h)}, às ${E.ini}.`}
@@ -1118,7 +1121,7 @@ function telaAj(){
   <h2>Expediente</h2>
   <div class="two"><div><label for="eI">Início</label><input id="eI" type="time" value="${S.expediente.ini}"></div><div><label for="eF">Fim</label><input id="eF" type="time" value="${S.expediente.fim}"></div></div>
   <label>Dias de trabalho</label><div class="chips" id="eD">${[1,2,3,4,5,6,0].map(w=>`<button type="button" data-wd="${w}" aria-pressed="${S.expediente.dias.includes(w)}">${SEM[w]}</button>`).join('')}</div>
-  <label for="eC">Começo no trabalho</label><input id="eC" type="month" value="${esc(S.expediente.comeco||'')}">
+  <label for="eC">Primeiro dia de trabalho</label><input id="eC" type="date" value="${esc(S.expediente.comeco?.length===7?S.expediente.comeco+'-01':S.expediente.comeco||'')}">
   <p class="note" id="eDur">${expTxt()}</p>
   <p class="note">As mudanças são salvas na hora. Feriados nacionais contam como folga.</p>
   <h2>Contas e bancos</h2>
@@ -1646,7 +1649,7 @@ $('#app').addEventListener('change',e=>{
   const t=e.target;
   if((t.id==='eI'||t.id==='eF')&&t.value){S.expediente[t.id==='eI'?'ini':'fim']=t.value;salvar()}
   // trabalho: novos
-  if(t.id==='eC'&&/^\d{4}-\d{2}$/.test(t.value)){S.expediente.comeco=t.value;salvar()}
+  if(t.id==='eC'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){S.expediente.comeco=t.value;salvar()}
   if(['eI','eF','eC'].includes(t.id)&&$('#eDur'))$('#eDur').textContent=expTxt();
   if(t.dataset.lim!=null){S.cats[+t.dataset.lim].lim=parseFloat(t.value.replace(/\./g,'').replace(',','.'))||0;salvar()}
   if(t.id==='imp'&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);if(!d.lanc||!d.cats)throw 0;S={...structuredClone(PADRAO),...d};salvar();render();$('#bkMsg').textContent='Dados importados.'}catch(err){$('#bkMsg').textContent='Arquivo inválido.'}})}
