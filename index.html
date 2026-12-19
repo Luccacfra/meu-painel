@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meu painel</title>
-<meta name="claude:search" content="App pessoal de organização em bege e off-white, com tema claro e escuro. Na aba de finanças: várias contas bancárias com rendimento do saldo, transferências, entradas e gastos, atalhos, contas fixas, cartão parcelado, previsão do mês, regra 50/30/20 e gráfico por categoria; na de investimentos, rendimento em % do CDI, aportes e resgates ligados à conta e meta de reserva de emergência. Inclui agenda de trabalho com tarefas por dia e prazos. Lembra um app de controle financeiro e de tarefas no celular.">
+<meta name="claude:search" content="App pessoal de organização em bege e off-white, com tema claro e escuro. Finanças com resumo do mês, várias contas bancárias com rendimento do saldo, transferências, cartão de crédito com faturas e compras parceladas, contas fixas por débito automático, Pix ou cartão, previsão e regra 50/30/20. Investimentos em % do CDI com aportes, resgates e reserva de emergência. Inclui agenda de trabalho. Lembra um app de controle financeiro no celular.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#fbf9f5">
 <link rel="manifest" href="manifest.json">
@@ -217,7 +217,10 @@ function aplicaTema(){
 const cab=t=>`<div class="cab"><h1>${t}</h1><button class="tema" id="tgTema" aria-label="Tema: ${NOME_TEMA[S.tema]}. Toque para mudar">${ICO[S.tema]}</button></div>`;
 
 // ---------- estado da tela ----------
-let aba='fin';
+let aba='fin',sub='res';
+const MODO={auto:'Débito automático',pix:'Pix ou boleto',cartao:'Cartão de crédito'};
+const NOTA_MODO={auto:'Sai sozinha da conta escolhida no dia, e o app lança como gasto.',pix:'O app te avisa perto do dia. Quando pagar, toque em Paguei.',cartao:'Entra sozinha na fatura do cartão no dia.'};
+const modoDe=f=>f.modo||(f.cart==='Cartão'?'cartao':'auto');
 let mes=(()=>{const d=new Date();return{a:d.getFullYear(),m:d.getMonth()}})();
 const doMes=l=>{const d=dt(l.data);return d.getFullYear()===mes.a&&d.getMonth()===mes.m};
 const delta=(l,c)=>l.tipo==='tr'?(l.cart===c?-l.valor:l.para===c?l.valor:0):l.cart!==c?0:(l.tipo==='in'||l.tipo==='res'||l.tipo==='aj')?l.valor:-l.valor;
@@ -250,11 +253,11 @@ const fxNoMes=(f,k)=>S.lanc.some(l=>l.fx===f.id&&mkS(l.data)===k);
 // lança as contas fixas cujo dia já chegou
 function gerarFixos(){
   const h=hoje(),atual=mkS(h);let mud=false;
-  for(const f of S.fixos){if(!f.ativo)continue;
+  for(const f of S.fixos){if(!f.ativo||modoDe(f)==='pix')continue;
     for(let k=f.desde<S.inicio?S.inicio:f.desde;k<=atual;k=proxK(k)){
       const d=diaNoMes(k,f.dia);if(d>h)break;
       if(S.fxSkip[f.id+k]||fxNoMes(f,k))continue;
-      S.lanc.push({id:uid(),tipo:'out',valor:f.valor,cat:f.cat,cart:f.cart,data:d,desc:f.nome,fx:f.id,ts:Date.now()});mud=true}}
+      S.lanc.push({id:uid(),tipo:'out',valor:f.valor,cat:f.cat,cart:modoDe(f)==='cartao'?'Cartão':f.cart,data:d,desc:f.nome,fx:f.id,ts:Date.now()});mud=true}}
   if(mud)salvar();
 }
 // mês de fechamento da fatura de uma compra e o dia em que ela vence
@@ -322,34 +325,69 @@ function telaFin(){
   const regra=`<h2>Regra 50/30/20</h2><div class="inv">${ent?linha5('Necessidades',nec,50,'var(--teal)')+linha5('Desejos',des,30,'var(--claret)')+linha5(sobra>=0?'Sobrou':'Faltou',Math.abs(sobra),20,sobra>=0?'#6f8a5b':'var(--claret)')
     :'<p class="mut">Lance as entradas do mês para ver como sua renda se divide.</p>'}<p class="note">Necessidade ou desejo de cada categoria se ajusta em Ajustes.</p></div>`;
 
-  // cartão de crédito
-  const abertas=faturas().filter(f=>!S.pagas[f.k]);
-  const cartao=abertas.length?`<h2>Cartão de crédito</h2><div class="list">${abertas.slice(0,4).map(f=>`<div class="it"><div class="grow"><b>Fatura de ${nomeK(f.k)}</b><div class="mut">vence ${fmtData(f.venc)}${f.venc<h?' · <span class="out">vencida</span>':''}</div></div><span class="v">${brl(f.v)}</span><button data-pagar="${f.k}">Paguei</button></div>`).join('')}</div>
-    <p class="note">Total ainda a pagar no cartão, com parcelas futuras: <b>${brl(abertas.reduce((s,f)=>s+f.v,0))}</b>${S.cartao.fecha?'':'. Configure o fechamento e o vencimento em Ajustes.'}</p>`:'';
-
-  // contas fixas
-  const fixos=`<h2>Contas fixas</h2>${S.fixos.length?`<div class="list">${S.fixos.map(f=>{const ok=fxNoMes(f,k);return `<div class="it"><span class="dot" style="background:${corCat(f.cat)}"></span><div class="grow"><div>${esc(f.nome)}${f.ativo?'':'<span class="tag">pausada</span>'}</div><div class="mut">dia ${f.dia} · ${esc(f.cat)} · ${f.cart==='Cartão'?'cartão':esc(f.cart)}${f.ativo&&f.desde<=k?(ok?' · <span class="in">lançada</span>':' · a lançar'):''}</div></div><span class="v">${brl(f.valor)}</span><button data-efx="${f.id}">Editar</button></div>`}).join('')}</div>`
-    :'<p class="mut">Cadastre o que se repete todo mês, como celular, academia ou assinaturas. Entram sozinhas no dia certo.</p>'}
-    <button class="ghost" id="novoFx" style="width:100%;margin-top:8px">+ Conta fixa</button>`;
+  // avisos: contas no Pix perto do dia e próxima fatura
+  let avisos='';
+  if(k===atual){
+    const lim=h.slice(0,8)+pad(Math.min(31,new Date().getDate()+3));
+    const pix=S.fixos.filter(f=>f.ativo&&modoDe(f)==='pix'&&f.desde<=k&&!S.fxSkip[f.id+k]&&!fxNoMes(f,k)&&diaNoMes(k,f.dia)<=lim);
+    const fat=faturas().find(f=>!S.pagas[f.k]);
+    if(pix.length||fat)avisos=`<h2>Pra ficar de olho</h2><div class="list">${pix.map(f=>{const v=diaNoMes(k,f.dia);return `<div class="it"><span class="dot" style="background:${v<h?'var(--claret)':'var(--teal)'}"></span><div class="grow"><div>${esc(f.nome)}</div><div class="mut">${v<h?'<span class="out">venceu dia '+f.dia+'</span>':v===h?'vence hoje':'vence dia '+f.dia} · Pix</div></div><span class="v">${brl(f.valor)}</span><button data-pfx="${f.id}">Paguei</button></div>`}).join('')}
+      ${fat?`<div class="it"><span class="dot" style="background:var(--mut)"></span><div class="grow"><div>Fatura de ${nomeK(fat.k)}</div><div class="mut">vence ${fmtData(fat.venc)} · cartão</div></div><span class="v">${brl(fat.v)}</span><button data-sub="cartao">Ver</button></div>`:''}</div>`;
+  }
 
   const lista=ls.length?`<div class="list">${ls.map(l=>{
     const tr=l.tipo==='tr',aj=l.tipo==='aj',pag=l.tipo==='pag'||l.tipo==='apl'||tr||aj,res=l.tipo==='res',mais=l.tipo==='in'||res||(aj&&l.valor>=0),cor=l.tipo==='in'||res?'var(--teal)':pag?'var(--mut)':corCat(l.cat);
     const onde=tr?esc(nomeCart(l.cart))+' → '+esc(nomeCart(l.para)):l.cart==='Cartão'?'cartão'+(l.parc?' '+l.parc:''):esc(nomeCart(l.cart));
     return `<div class="it"><span class="dot" style="background:${cor}"></span><div class="grow"><div>${esc(l.desc||l.cat)}${l.fx?'<span class="tag">fixa</span>':''}</div><div class="mut">${fmtData(l.data)} · ${esc(l.cat)} · ${onde}</div></div><span class="v ${tr?'':mais?'in':'out'}">${tr?'':mais?'+ ':'− '}${brl(Math.abs(l.valor))}</span>${tr||aj?`<button data-desmov="${l.id}">Desfazer</button>`:res?`<button data-desres="${l.id}">Desfazer</button>`:l.tipo==='apl'?`<button data-desapl="${l.id}">Desfazer</button>`:pag?`<button data-despag="${l.id}">Desfazer</button>`:`<button data-edit="${l.id}" aria-label="Editar">Editar</button>`}</div>`}).join('')}</div>`
     :`<div class="empty"><p><b>Nada lançado neste mês.</b></p><p class="mut">Use os botões abaixo para registrar uma entrada ou um gasto.</p></div>`;
+  const subnav=`<div class="seg" style="margin-top:12px">${[['res','Resumo'],['cartao','Cartão'],['fixas','Fixas']].map(([a,n])=>`<button type="button" data-sub="${a}" aria-pressed="${sub===a}">${n}</button>`).join('')}</div>`;
+  if(sub==='cartao')return cab('Finanças')+subnav+telaCartao();
+  if(sub==='fixas')return cab('Finanças')+subnav+telaFixas(k);
   return `
-  ${cab('Finanças')}
+  ${cab('Finanças')}${subnav}
   <div class="hero"><p>Saldo total nas carteiras</p>
     <div class="big">${brl(saldoContas()+saldoCarteira('VA')+saldoCarteira('VT'))}</div>
     ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span>${esc(c.nome)}</span><b>${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · +'+brl(rd):''}</small>`:''}</button>`}).join('')}<div><span>Alimentação</span><b>${brl(saldoCarteira('VA'))}</b></div><div><span>Transporte</span><b>${brl(saldoCarteira('VT'))}</b></div></div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost" id="transf" style="flex:1;background:var(--card)">Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   <div class="kpi"><div><span class="mut">Entrou</span><b class="in">${brl(ent)}</b></div><div><span class="mut">Saiu</span><b class="out">${brl(sai)}</b></div></div>
-  ${prev}
+  ${avisos}${prev}
   <h2>Para onde foi o dinheiro</h2>
   <div class="donut">${rosca(porCat,total)}<div>${cats||'<p class="mut">Sem gastos neste mês.</p>'}</div></div>
-  ${regra}${cartao}${fixos}
+  ${regra}
   <h2>Lançamentos</h2>${lista}`;
+}
+
+function telaCartao(){
+  const h=hoje(),fs=faturas(),abertas=fs.filter(f=>!S.pagas[f.k]),atual=abertas[0];
+  const itens=k=>S.lanc.filter(l=>l.cart==='Cartão'&&l.tipo==='out'&&fatura(l.data).k===k).sort((a,b)=>a.data.localeCompare(b.data));
+  const cfg=`<div class="two"><div><label for="cF">Dia do fechamento</label><input id="cF" type="number" min="1" max="31" value="${S.cartao.fecha||''}" placeholder="ex.: 3"></div>
+    <div><label for="cV">Dia do vencimento</label><input id="cV" type="number" min="1" max="31" value="${S.cartao.vence||''}" placeholder="ex.: 10"></div></div>`;
+  const grupos={};S.lanc.filter(l=>l.g&&l.cart==='Cartão').forEach(l=>(grupos[l.g]??=[]).push(l));
+  const parc=Object.values(grupos).map(ls=>{ls.sort((a,b)=>a.data.localeCompare(b.data));const n=+ls[0].parc.split('/')[1],abe=ls.filter(l=>!S.pagas[fatura(l.data).k]);return{l:ls[0],n,pagas:n-abe.length,falta:soma(abe),vp:ls[ls.length-1].valor}}).filter(x=>x.falta>0);
+  return `<p class="mut" style="margin-top:14px">Aqui ficam só as compras no <b>crédito</b>. Débito, Pix e débito automático saem direto da conta e aparecem no Resumo.</p>
+  ${!S.cartao.fecha?`<h2>Configure seu cartão</h2><div class="inv">${cfg}<p class="note">Compras depois do fechamento vão para a fatura seguinte. As datas estão no app do banco, na fatura.</p></div>`:''}
+  ${atual?`<div class="hero" style="margin-top:16px"><p>Fatura de ${nomeK(atual.k)} · vence ${fmtData(atual.venc)}${atual.venc<h?' · <span class="out">vencida</span>':''}</p><div class="big">${brl(atual.v)}</div>
+    <div class="list">${itens(atual.k).map(l=>`<div class="it"><span class="dot" style="background:${corCat(l.cat)}"></span><div class="grow"><div>${esc(l.desc||l.cat)}</div><div class="mut">${fmtData(l.data)}${l.parc?' · parcela '+l.parc:''}</div></div><span class="v">${brl(l.valor)}</span></div>`).join('')}</div>
+    <button class="pri" data-pagar="${atual.k}" style="width:100%;margin-top:12px">Paguei esta fatura</button></div>`
+    :`<div class="empty" style="margin-top:16px"><p><b>Nenhuma fatura em aberto.</b></p><p class="mut">Lance uma compra no cartão para ela aparecer aqui.</p></div>`}
+  <button class="neg" id="novaCompra" style="width:100%;margin-top:12px">+ Compra no cartão</button>
+  ${parc.length?`<h2>Compras parceladas</h2><div class="list">${parc.map(x=>`<div class="it"><span class="dot" style="background:${corCat(x.l.cat)}"></span><div class="grow"><div>${esc(x.l.desc||x.l.cat)}</div><div class="mut">${x.pagas} de ${x.n} pagas · faltam ${x.n-x.pagas}x de ${brl(x.vp)}</div><div class="bar"><i style="width:${x.pagas/x.n*100}%;background:var(--teal)"></i></div></div><span class="v">${brl(x.falta)}</span><button data-delg="${x.l.g}">Excluir</button></div>`).join('')}</div>`:''}
+  ${abertas.length>1?`<h2>Próximas faturas</h2><div class="list">${abertas.slice(1).map(f=>`<div class="it"><div class="grow"><b>${maiusc(nomeK(f.k))}</b><div class="mut">vence ${fmtData(f.venc)}</div></div><span class="v">${brl(f.v)}</span></div>`).join('')}</div>`:''}
+  ${abertas.length?`<p class="note">Total ainda a pagar no cartão: <b>${brl(abertas.reduce((s,f)=>s+f.v,0))}</b></p>`:''}
+  ${S.cartao.fecha?`<h2>Datas do cartão</h2><div class="inv">${cfg}</div>`:''}`;
+}
+function telaFixas(k){
+  const h=hoje(),atual=mkS(h);
+  const linha=f=>{const m=modoDe(f),v=diaNoMes(k,f.dia),ok=fxNoMes(f,k),ativo=f.ativo&&f.desde<=k&&!S.fxSkip[f.id+k];
+    const st=!f.ativo?'pausada':f.desde>k?'começa em '+nomeK(f.desde):ok?'<span class="in">paga</span>':m==='pix'?(k===atual&&v<h?'<span class="out">venceu</span>':'a pagar'):'entra sozinha';
+    return `<div class="it"><span class="dot" style="background:${corCat(f.cat)}"></span><div class="grow"><div>${esc(f.nome)}</div><div class="mut">dia ${f.dia} · ${esc(f.cat)}${m!=='cartao'?' · '+esc(nomeCart(f.cart)):''} · ${st}</div></div><span class="v">${brl(f.valor)}</span>${m==='pix'&&ativo&&!ok&&k===atual?`<button data-pfx="${f.id}">Paguei</button>`:''}<button data-efx="${f.id}">Editar</button></div>`};
+  const blocos=Object.entries(MODO).map(([m,n])=>{const ls=S.fixos.filter(f=>modoDe(f)===m).sort((a,b)=>a.dia-b.dia);return ls.length?`<h2>${n}</h2><p class="mut" style="margin:-4px 0 10px">${NOTA_MODO[m]}</p><div class="list">${ls.map(linha).join('')}</div>`:''}).join('');
+  const tot=soma(S.fixos.filter(f=>f.ativo));
+  return `<p class="mut" style="margin-top:14px">Contas que se repetem todo mês. Você escolhe como cada uma é paga.</p>
+  ${S.fixos.length?`<div class="kpi"><div><span class="mut">Total por mês</span><b>${brl(tot)}</b></div><div><span class="mut">Contas ativas</span><b>${S.fixos.filter(f=>f.ativo).length}</b></div></div>`+blocos
+    :'<div class="empty" style="margin-top:16px"><p><b>Nenhuma conta fixa ainda.</b></p><p class="mut">Ex.: Spotify no débito automático, inglês no Pix, academia no cartão.</p></div>'}
+  <button class="pri" id="novoFx" style="width:100%;margin-top:16px">+ Conta fixa</button>`;
 }
 
 function telaInv(){
@@ -540,11 +578,14 @@ function abrirFixo(f){
    <div class="two"><div><label for="xv">Valor (R$)</label><input id="xv" inputmode="decimal" required value="${f.valor?String(f.valor).replace('.',','):''}"></div>
    <div><label for="xd">Dia do mês</label><input id="xd" type="number" min="1" max="31" required value="${f.dia}"></div></div>
    <label for="xc">Categoria</label><select id="xc">${S.cats.map(c=>`<option${c.n===f.cat?' selected':''}>${esc(c.n)}</option>`).join('')}</select>
-   <label>Pago com</label>${pick('xcart',f.cart,['VA','VT','Cartão'])}
+   <label>Como é pago</label><div class="chips" id="xmodo">${Object.entries(MODO).map(([m,n])=>`<button type="button" data-m="${m}" aria-pressed="${m===modoDe(f)}">${n}</button>`).join('')}</div>
+   <p class="note" id="xnota">${NOTA_MODO[modoDe(f)]}</p>
+   <div id="xcBox"${modoDe(f)==='cartao'?' hidden':''}><label>Sai de qual conta</label>${pick('xcart',f.cart==='Cartão'?conta1():f.cart,['VA','VT'])}</div>
    ${ed?`<label>Situação</label><div class="seg" id="xat"><button type="button" data-v="1" aria-pressed="${f.ativo}">Ativa</button><button type="button" data-v="0" aria-pressed="${!f.ativo}">Pausada</button></div>`:'<p class="note">Se o dia deste mês já passou, ela começa a contar no mês que vem.</p>'}
    <div class="row" style="margin-top:18px">${ed?'<button type="button" class="ghost" id="xdel">Excluir</button>':''}<span style="flex:1"></span><button type="button" class="ghost" id="xx">Cancelar</button><button class="pri">Salvar</button></div>`;
-  let cart=f.cart,ativo=f.ativo;
+  let cart=f.cart==='Cartão'?conta1():f.cart,ativo=f.ativo,modo=modoDe(f);
   liga('xcart',c=>cart=c);
+  frm.querySelectorAll('#xmodo button').forEach(b=>b.onclick=()=>{modo=b.dataset.m;frm.querySelectorAll('#xmodo button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#xcBox').hidden=modo==='cartao';$('#xnota').textContent=NOTA_MODO[modo]});
   frm.querySelectorAll('#xat button').forEach(b=>b.onclick=()=>{ativo=b.dataset.v==='1';frm.querySelectorAll('#xat button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#xx').onclick=()=>dlg.close();
   if(ed){let arm=false;$('#xdel').onclick=e=>{if(!arm){arm=true;e.target.textContent='Toque de novo para excluir';return}S.fixos=S.fixos.filter(x=>x.id!==f.id);salvar();dlg.close();render()}}
@@ -552,7 +593,7 @@ function abrirFixo(f){
     const v=parseFloat($('#xv').value.replace(/\./g,'').replace(',','.')),dia=Math.min(31,Math.max(1,+$('#xd').value||1));
     if(!$('#xn').value.trim()||!(v>0))return;
     const h=hoje(),desde=f.desde||(diaNoMes(mkS(h),dia)<h?proxK(mkS(h)):mkS(h));
-    const o={id:f.id||uid(),nome:$('#xn').value.trim(),valor:v,cat:$('#xc').value,cart,dia,ativo,desde};
+    const o={id:f.id||uid(),nome:$('#xn').value.trim(),valor:v,cat:$('#xc').value,cart:modo==='cartao'?'Cartão':cart,modo,dia,ativo,desde};
     S.fixos=S.fixos.filter(x=>x.id!==o.id).concat(o);salvar();dlg.close();render()};
   dlg.showModal();
 }
@@ -601,6 +642,35 @@ function abrirResg(v){
     S.lanc.push({id:uid(),tipo:'res',valor:w,cat:'Resgate',cart:rco,data:d,desc:'Resgate de '+v.nome,inv:v.id,rg:id,ts:Date.now()});
     salvar();dlg.close();render()};
   dlg.showModal();setTimeout(()=>$('#rv').focus(),50);
+}
+function abrirCompra(){
+  const h=hoje();let modoV='total';
+  frm.innerHTML=`<h2 style="margin-top:0">Compra no cartão</h2>
+   <label for="kd">O que foi</label><input id="kd" required placeholder="Tênis, celular…">
+   <label for="kc">Categoria</label><select id="kc">${S.cats.map(c=>`<option>${esc(c.n)}</option>`).join('')}</select>
+   <div class="two"><div><label for="kn">Parcelas</label><select id="kn">${Array.from({length:24},(_,i)=>`<option value="${i+1}">${i?(i+1)+'x':'À vista'}</option>`).join('')}</select></div>
+   <div id="kaBox" hidden><label for="ka">Parcela atual</label><select id="ka"></select></div></div>
+   <label>Valor</label><div class="seg" id="kmv"><button type="button" data-v="total" aria-pressed="true">Total da compra</button><button type="button" data-v="parc" aria-pressed="false">Valor da parcela</button></div>
+   <input id="kv" inputmode="decimal" required placeholder="0,00" style="margin-top:8px" aria-label="Valor">
+   <div id="kdtBox"><label for="kdt">Data da compra</label><input id="kdt" type="date" value="${h}"></div>
+   <p class="note" id="knota"></p>
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" id="kx">Cancelar</button><button class="neg">Salvar</button></div>`;
+  const atual=()=>+($('#ka').value||1);
+  const upd=()=>{const n=+$('#kn').value;$('#kaBox').hidden=n<2;
+    if(n>1){const pv=atual();$('#ka').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1} de ${n}</option>`).join('');$('#ka').value=String(Math.min(pv,n))}
+    const ant=n>1&&atual()>1;$('#kdtBox').hidden=ant;
+    $('#knota').textContent=n<2?'Compra à vista no crédito: entra na próxima fatura.':ant?`Compra antiga: o app lança da parcela ${atual()} até a ${n}, começando na fatura atual.`:'Compra nova: o app espalha as parcelas pelas próximas faturas. Se já pagou algumas, mude a parcela atual.'};
+  $('#kn').onchange=upd;$('#ka').onchange=upd;upd();
+  frm.querySelectorAll('#kmv button').forEach(b=>b.onclick=()=>{modoV=b.dataset.v;frm.querySelectorAll('#kmv button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#kx').onclick=()=>dlg.close();
+  frm.onsubmit=e=>{e.preventDefault();
+    const v=parseFloat($('#kv').value.replace(/\./g,'').replace(',','.')),n=+$('#kn').value,pa=n>1?atual():1;
+    if(!$('#kd').value.trim()||!(v>0))return;
+    const vp=modoV==='total'?Math.floor(v/n*100)/100:v,resto=modoV==='total'?Math.round((v-vp*n)*100)/100:0;
+    const base=pa>1?h:($('#kdt').value||h),g=n>1?uid():null;
+    for(let i=pa;i<=n;i++)S.lanc.push({id:uid(),tipo:'out',valor:i===1?Math.round((vp+resto)*100)/100:vp,cat:$('#kc').value,cart:'Cartão',data:addMes(base,i-pa),desc:$('#kd').value.trim(),...(g?{parc:i+'/'+n,g}:{}),ts:Date.now()});
+    salvar();dlg.close();render()};
+  dlg.showModal();setTimeout(()=>$('#kd').focus(),50);
 }
 function abrirIni(){
   const n=x=>x?String(x).replace('.',','):'';
@@ -745,6 +815,10 @@ $('#app').addEventListener('click',async e=>{
   if(t.id==='novoInv')abrirInv();
   if(t.id==='defIni')abrirIni();
   if(t.id==='novoFx')abrirFixo();
+  if(t.dataset.sub){sub=t.dataset.sub;render();scrollTo(0,0)}
+  if(t.id==='novaCompra')abrirCompra();
+  if(t.dataset.pfx){const f=S.fixos.find(x=>x.id===t.dataset.pfx);if(f){S.lanc.push({id:uid(),tipo:'out',valor:f.valor,cat:f.cat,cart:f.cart,data:hoje(),desc:f.nome,fx:f.id,ts:Date.now()});salvar();render()}}
+  if(t.dataset.delg){if(t.dataset.arm){S.lanc=S.lanc.filter(x=>x.g!==t.dataset.delg);salvar();render()}else{t.dataset.arm=1;t.textContent='Confirmar'}}
   if(t.dataset.conf)abrirConf(t.dataset.conf);
   if(t.id==='transf')abrirTransf();
   if(t.id==='novoBanco')abrirBanco();
