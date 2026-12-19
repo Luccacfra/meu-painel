@@ -385,7 +385,7 @@ textarea.e-ta{min-height:72px}
 
 <script>
 {
-const VERSAO='15 · 19/12';
+const VERSAO='16 · 19/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -545,6 +545,40 @@ const somaDiasF=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return d.getFullY
 const cdiHistInfo=()=>{const ks=Object.keys(S.cdiHist).sort();return ks.length?`CDI real de ${fmtData(ks[0])} a ${fmtData(ks[ks.length-1])} (${ks.length} dias). Depois disso, usa o CDI acima.`:'Ainda sem o CDI real. Com internet, o app baixa sozinho.'};
 // tenta atualizar ao abrir, sem atrapalhar se estiver offline
 setTimeout(()=>{if(navigator.onLine!==false)baixarCDI(false).then(n=>{if(n&&n!=='ok')render()}).catch(()=>{})},1500);
+
+// ===== reserva de emergência =====
+// modo 'fixo': valor escolhido; 'auto': meses × gasto médio. Conta os investimentos marcados e as contas escolhidas.
+function reservaInfo(){
+  const t=hoje(),R=S.reserva,ativos=S.inv.filter(v=>!v.fechado);
+  const fech=[];for(let k=S.inicio;k<mkS(t);k=proxK(k))fech.push(k);
+  let media=fech.length?fech.reduce((s,k)=>s+gastoMes(k),0)/fech.length:0,base=fech.length?`média de ${fech.length} ${fech.length>1?'meses':'mês'}`:'';
+  if(!media){const d=new Date().getDate(),dm=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();media=gastoMes(mkS(t))/d*dm;base='projeção deste mês'}
+  const fixo=R.modo==='fixo'&&R.alvo>0,meta=fixo?R.alvo:media*R.meses;
+  const inv=ativos.filter(v=>v.reserva).reduce((s,v)=>s+calcInv(v,t).liq,0),ct=(R.contas||[]).filter(c=>ehConta(c)).reduce((s,c)=>s+Math.max(0,saldoCarteira(c)),0);
+  const cob=inv+ct;
+  return{meta,cob,inv,ct,falta:Math.max(0,meta-cob),ok:meta>0&&cob>=meta-0.005,pc:meta?Math.min(100,cob/meta*100):0,media,base,fixo};
+}
+function abrirReserva(){
+  const R=S.reserva;let modo=R.modo==='fixo'?'fixo':'auto',meses=R.meses||6,contas=(R.contas||[]).slice();
+  frm.innerHTML=`<h2 style="margin-top:0">Reserva de emergência</h2>
+   <label>Como definir a meta</label><div class="seg" id="rmo"><button type="button" data-c="fixo">Valor que eu escolho</button><button type="button" data-c="auto">Pelos meus gastos</button></div>
+   <div id="rfx"><label for="rav">Valor da reserva (R$)</label><input id="rav" inputmode="decimal" value="${R.alvo?String(R.alvo).replace('.',','):''}" placeholder="ex.: 15.000,00"></div>
+   <div id="rau"><label>Quantos meses de gastos</label><div class="seg" id="rme">${[3,6,12].map(m=>`<button type="button" data-c="${m}">${m}</button>`).join('')}</div></div>
+   <label>Contar também o saldo de</label><div class="chips" id="rct">${S.contas.map(c=>`<button type="button" data-c="${esc(c.id)}" aria-pressed="${contas.includes(c.id)}">${esc(c.nome)}</button>`).join('')}</div>
+   <p class="note">Os investimentos entram quando você marca "faz parte da reserva" neles.</p>
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" id="rx">Cancelar</button><button class="pri">Salvar</button></div>`;
+  const upd=()=>{$('#rfx').hidden=modo!=='fixo';$('#rau').hidden=modo!=='auto';
+    frm.querySelectorAll('#rmo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===modo));
+    frm.querySelectorAll('#rme button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===meses))};
+  frm.querySelectorAll('#rmo button').forEach(b=>b.onclick=()=>{modo=b.dataset.c;upd()});
+  frm.querySelectorAll('#rme button').forEach(b=>b.onclick=()=>{meses=+b.dataset.c;upd()});
+  frm.querySelectorAll('#rct button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;contas=contas.includes(c)?contas.filter(x=>x!==c):[...contas,c];b.setAttribute('aria-pressed',contas.includes(c))});
+  upd();$('#rx').onclick=()=>dlg.close();
+  frm.onsubmit=e=>{e.preventDefault();const alvo=parseFloat($('#rav').value.replace(/\./g,'').replace(',','.'))||0;
+    if(modo==='fixo'&&!(alvo>0)){$('#rav').focus();return}
+    Object.assign(S.reserva,{modo,alvo,meses,contas});salvar();dlg.close();render()};
+  dlg.showModal();
+}
 
 // ===== teto semanal (apps e delivery) =====
 if(!Array.isArray(S.tetos))S.tetos=[{id:'apps',nome:'Apps e delivery',cats:['Transporte por app','Delivery'],valor:0}];
@@ -799,8 +833,9 @@ function telaFin(){
     const lim=h.slice(0,8)+pad(Math.min(31,new Date().getDate()+3));
     const pix=S.fixos.filter(f=>f.ativo&&modoDe(f)==='pix'&&f.desde<=k&&!S.fxSkip[f.id+k]&&!fxNoMes(f,k)&&diaNoMes(k,f.dia)<=lim);
     const fats=S.cartoes.map(c=>faturas(c.id).find(f=>!S.pagas[f.key])).filter(Boolean);
-    if(pix.length||fats.length)avisos=`<h2>Pra ficar de olho</h2><div class="list av">${pix.map(f=>{const v=diaNoMes(k,f.dia);return `<div class="it">${ico(icoNome(f.cat),v<h?'var(--claret)':corCat(f.cat))}<div class="grow"><div class="t1">${esc(f.nome)}</div><div class="t2">${v<h?'<span class="out">venceu dia '+f.dia+'</span>':v===h?'vence hoje':'vence dia '+f.dia} · Pix</div></div><span class="v">${brl(f.valor)}</span><button data-pfx="${f.id}">Paguei</button></div>`}).join('')}
-      ${fats.map(fat=>`<div class="it">${ico('card',fat.venc<h?'var(--claret)':'var(--mut)')}<div class="grow"><div class="t1">Fatura ${esc(cartaoDe(fat.cc).nome)}</div><div class="t2">${maiusc(nomeK(fat.k))} · ${fat.venc<h?'<span class="out">venceu '+fmtData(fat.venc)+'</span>':'vence '+fmtData(fat.venc)}</div></div><span class="v">${brl(fat.v)}</span><button data-card="${esc(fat.cc)}">Ver</button></div>`).join('')}</div>`;
+    const rv=S.reserva.modo==='fixo'&&S.reserva.alvo>0?reservaInfo():null,avR=rv&&!rv.ok;
+    if(pix.length||fats.length||avR)avisos=`<h2>Pra ficar de olho</h2><div class="list av">${pix.map(f=>{const v=diaNoMes(k,f.dia);return `<div class="it">${ico(icoNome(f.cat),v<h?'var(--claret)':corCat(f.cat))}<div class="grow"><div class="t1">${esc(f.nome)}</div><div class="t2">${v<h?'<span class="out">venceu dia '+f.dia+'</span>':v===h?'vence hoje':'vence dia '+f.dia} · Pix</div></div><span class="v">${brl(f.valor)}</span><button data-pfx="${f.id}">Paguei</button></div>`}).join('')}
+      ${fats.map(fat=>`<div class="it">${ico('card',fat.venc<h?'var(--claret)':'var(--mut)')}<div class="grow"><div class="t1">Fatura ${esc(cartaoDe(fat.cc).nome)}</div><div class="t2">${maiusc(nomeK(fat.k))} · ${fat.venc<h?'<span class="out">venceu '+fmtData(fat.venc)+'</span>':'vence '+fmtData(fat.venc)}</div></div><span class="v">${brl(fat.v)}</span><button data-card="${esc(fat.cc)}">Ver</button></div>`).join('')}${avR?`<div class="it">${ico('heart','var(--teal)')}<div class="grow"><div class="t1">Reserva de emergência</div><div class="t2">faltam ${brl(rv.falta)} · ${Math.round(rv.pc)}% de ${brl(rv.meta)}</div></div><button data-goinv="1">Ver</button></div>`:''}</div>`;
   }
 
   const subnav=`<div class="seg" style="margin-top:12px">${[['res','Resumo'],['cartao','Cartão'],['fixas','Fixas']].map(([a,n])=>`<button type="button" data-sub="${a}" aria-pressed="${sub===a}">${n}</button>`).join('')}</div>`;
@@ -886,17 +921,15 @@ function telaInv(){
    <p class="note">Desde ${fmtData(v.data)}: ${r.du} dias úteis, ${r.dc} corridos.${v.venc?' Liberado em '+fmtData(v.venc)+'.':' Liquidez diária.'}${v.teto>0?' Acima de '+brl(v.teto)+' rende '+(v.pctAcima||100)+'% do CDI.':''}${(v.apo||[]).length?' Aportes: '+v.apo.length+'.':''}${tr?' Já resgatou '+brl(tr)+'.':''}</p>
    <div class="row" style="margin-top:10px"><button class="pri" data-apo="${v.id}">Aplicar mais</button><button class="ghost" data-resg="${v.id}">Resgatar</button><button class="ghost" data-einv="${v.id}">Editar</button></div></div>`}).join('')+(fechados?`<p class="note">${fechados} investimento${fechados>1?'s':''} totalmente resgatado${fechados>1?'s':''}. Para reabrir, desfaça o resgate nos lançamentos.</p>`:'');
   const tot=ativos.reduce((s,v)=>s+calcInv(v,t).bruto,0);
-  // reserva: média dos meses fechados, ou projeção do mês atual
-  const fech=[];for(let k=S.inicio;k<mkS(t);k=proxK(k))fech.push(k);
-  let media=fech.length?fech.reduce((s,k)=>s+gastoMes(k),0)/fech.length:0,base=fech.length?`média de ${fech.length} ${fech.length>1?'meses':'mês'}`:'';
-  if(!media){const d=new Date().getDate(),dm=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();media=gastoMes(mkS(t))/d*dm;base='projeção deste mês'}
-  const meta=media*S.reserva.meses,cob=ativos.filter(v=>v.reserva).reduce((s,v)=>s+calcInv(v,t).liq,0),pc=meta?Math.min(100,cob/meta*100):0;
+  const rv=reservaInfo();
   const reserva=`<h2>Reserva de emergência</h2><div class="inv">
-    ${media?`<span class="mut">Guardado para imprevistos</span><div class="big2">${brl(cob)} <span class="mut" style="font-size:15px;font-weight:600">de ${brl(meta)}</span></div>
-    <div class="bar" style="height:10px"><i style="width:${pc}%;background:${pc>=100?'#6f8a5b':'var(--teal)'}"></i></div>
-    <p class="note">${Math.round(pc)}% da meta. Meta de ${S.reserva.meses} meses dos seus gastos (${brl(media)} por mês, ${base}). Marque nos investimentos quais fazem parte da reserva.</p>`
-    :'<p class="mut">Lance seus gastos por alguns dias e o app calcula a meta da reserva com base neles.</p>'}
-    <label>Quantos meses de gastos guardar</label><div class="seg">${[3,6,12].map(m=>`<button type="button" data-rm="${m}" aria-pressed="${S.reserva.meses===m}">${m}</button>`).join('')}</div></div>`;
+    ${rv.meta?`<div class="row" style="justify-content:space-between;gap:8px"><span class="mut">Guardado para imprevistos</span>${rv.ok?'<span class="tag" style="background:#6f8a5b;color:#fff">Completa</span>':''}</div>
+    <div class="big2">${brl(rv.cob)} <span class="mut" style="font-size:15px;font-weight:600">de ${brl(rv.meta)}</span></div>
+    <div class="bar" style="height:10px"><i style="width:${rv.pc}%;background:${rv.ok?'#6f8a5b':'var(--teal)'}"></i></div>
+    <p style="margin-top:8px">${rv.ok?`<b style="color:#6f8a5b">Você já tem a reserva que definiu.</b>${rv.cob-rv.meta>=1?' Sobram '+brl(rv.cob-rv.meta)+' acima da meta.':''}`:`<b class="out">Faltam ${brl(rv.falta)}</b> pra completar (${Math.round(rv.pc)}%).`}</p>
+    <p class="note">${rv.fixo?'Meta escolhida por você':`Meta de ${S.reserva.meses} meses dos seus gastos (${brl(rv.media)} por mês, ${rv.base})`}. Conta ${rv.inv?'investimentos marcados ('+brl(rv.inv)+')':'os investimentos marcados como reserva'}${rv.ct?' e saldo das contas escolhidas ('+brl(rv.ct)+')':''}.</p>`
+    :'<p class="mut">Defina o valor da sua reserva, ou lance gastos por alguns dias para o app sugerir uma meta.</p>'}
+    <button class="ghost" id="defRes" style="width:100%;margin-top:10px">${S.reserva.modo==='fixo'?'Mudar valor da reserva':'Definir valor da reserva'}</button></div>`;
   const metas=`<h2>Metas</h2>${S.metas.map(m=>{const r=progMeta(m),pc=m.alvo?Math.min(100,r.atual/m.alvo*100):0,falta=Math.max(0,m.alvo-r.atual);
     return `<div class="inv meta"><div class="top"><b>${esc(m.nome)}</b><button class="ghost" data-emeta="${m.id}" style="min-height:36px;padding:0 12px;font-size:14px">Editar</button></div>
     <div class="big2"><span class="sens">${brl(r.atual)}</span> <span class="mut" style="font-size:15px;font-weight:600">de ${brl(m.alvo)}</span></div>
@@ -2147,6 +2180,8 @@ $('#app').addEventListener('click',async e=>{
     if(l){if(v){v.resg=(v.resg||[]).filter(x=>x.id!==l.rg);v.fechado=false}S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
   if(t.dataset.despag){const l=S.lanc.find(x=>x.id===t.dataset.despag);if(l){delete S.pagas[l.fat];S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
   if(t.dataset.rm){S.reserva.meses=+t.dataset.rm;salvar();render()}
+  if(t.id==='defRes')abrirReserva();
+  if(t.dataset.goinv){aba='inv';render();scrollTo(0,0)}
   if(t.dataset.grp){const c=S.cats[+t.dataset.grp];c.g=c.g==='n'?'d':'n';salvar();render()}
   if(t.id==='tgTema'){S.tema={auto:'claro',claro:'escuro',escuro:'auto'}[S.tema];salvar();aplicaTema();render()}
   if(t.dataset.tema){S.tema=t.dataset.tema;salvar();aplicaTema();render()}
