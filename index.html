@@ -122,6 +122,7 @@ nav button{position:relative}.badge{position:absolute;top:2px;left:calc(50% + 4p
 
 <script>
 {
+const VERSAO='11 · 19/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a'];
@@ -531,7 +532,10 @@ function telaAj(){
   <h2>Backup</h2>
   <p class="mut">Seus dados ficam só neste aparelho. Exporte de vez em quando e guarde o arquivo no Drive.</p>
   <div class="row" style="margin-top:10px"><button class="pri" id="exp">Exportar dados</button><label class="ghost" for="imp" style="margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;cursor:pointer">Importar</label><input id="imp" type="file" accept="application/json" hidden></div>
-  <p class="note" id="bkMsg"></p>`;
+  <p class="note" id="bkMsg"></p>
+  <h2>Versão do app</h2>
+  <p class="mut">Versão ${VERSAO}. Se uma novidade não apareceu, toque abaixo. Seus dados não são apagados.</p>
+  <button class="ghost" id="atualizar" style="width:100%;margin-top:10px">Buscar atualização</button>`;
 }
 
 function render(){
@@ -851,6 +855,7 @@ $('#app').addEventListener('click',async e=>{
   if(t.id==='novoInv')abrirInv();
   if(t.id==='defIni')abrirIni();
   if(t.id==='novoFx')abrirFixo();
+  if(t.id==='atualizar'){t.textContent='Atualizando…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(err){}location.reload()}
   if(t.dataset.sub){sub=t.dataset.sub;render();scrollTo(0,0)}
   if(t.id==='novaCompra')abrirCompra();
   if(t.dataset.card){cardSel=t.dataset.card;if(sub!=='cartao'){sub='cartao';scrollTo(0,0)}render()}
@@ -904,7 +909,13 @@ aplicaTema();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',aplicaTema)}catch(e){}
 render();
 setInterval(()=>{if(aba==='trab'&&!dlg.open)render();else badge()},60000);
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+// procura versão nova a cada abertura e recarrega sozinho quando ela chega
+if('serviceWorker' in navigator){try{
+  const tinha=!!navigator.serviceWorker.controller;let rec=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!rec){rec=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+}catch(e){}}
 }
 </script>
 </body>
