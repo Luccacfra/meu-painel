@@ -8,8 +8,8 @@ Uso:
   python3 scripts/mercado.py                 # internet
   python3 scripts/mercado.py --offline DIR   # lê respostas salvas (fixtures) de DIR
 """
-import argparse, csv, io, json, math, os, sys, tempfile, urllib.parse, urllib.request
-from datetime import date, datetime, timezone
+import argparse, csv, io, json, math, os, sys, tempfile, time, urllib.parse, urllib.request
+from datetime import date, datetime, timedelta, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (compatible; meu-painel-mercado/1.0)'
@@ -40,11 +40,21 @@ def baixa(chave, url, timeout=40):
             raise IOError('sem fixture ' + chave)
         with open(p, 'rb') as f:
             return f.read()
-    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*'})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        if r.status != 200:
-            raise IOError('http %s' % r.status)
-        return r.read()
+    erro = None
+    for tent in range(3):
+        # o BCB às vezes responde 304 sem pedido condicional: tenta de novo sem cache
+        u = url if tent == 0 else url + ('&' if '?' in url else '?') + '_=%d' % int(time.time() * 1000)
+        req = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'application/json, */*',
+                                                 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                if r.status != 200:
+                    raise IOError('http %s' % r.status)
+                return r.read()
+        except Exception as e:
+            erro = e
+            time.sleep(2 * (tent + 1))
+    raise erro
 
 
 def num(s):
@@ -104,7 +114,13 @@ def pega_ipca():
 
 
 def pega_tr():
-    d, v = sgs(226, 1)[-1]
+    if OFFLINE is not None:
+        d, v = sgs(226, 1)[-1]
+    else:
+        fim = date.today(); ini = fim - timedelta(days=45)
+        dados = json.loads(baixa('sgs226', 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.226/dados?formato=json&dataInicial=%s&dataFinal=%s'
+                                 % (ini.strftime('%d/%m/%Y'), fim.strftime('%d/%m/%Y'))).decode('utf-8'))
+        x = dados[-1]; d, v = iso(x['data']), num(x['valor'])
     if not -1 < v < 5:
         raise ValueError('TR fora da faixa')
     return {'mes': v, 'data': d}
@@ -296,6 +312,9 @@ def main():
         except Exception as e:
             falhas.append(chave)
             log('falhou %s: %r (mantém o anterior)' % (chave, e))
+    # TR é secundária: sem ela, usa uma estimativa marcada, sem travar o resto
+    if 'tr' not in novo:
+        novo['tr'] = {'mes': 0.15, 'data': hoje, 'estimado': True}
     if isinstance(novo.get('tesouro'), list):  # tira os que venceram desde a última vez
         novo['tesouro'] = [t for t in novo['tesouro'] if t.get('venc', '') > hoje]
 
