@@ -41,19 +41,22 @@ def baixa(chave, url, timeout=40):
         with open(p, 'rb') as f:
             return f.read()
     erro = None
-    for tent in range(3):
-        # o BCB às vezes responde 304 sem pedido condicional: tenta de novo sem cache
-        u = url if tent == 0 else url + ('&' if '?' in url else '?') + '_=%d' % int(time.time() * 1000)
-        req = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'application/json, */*',
-                                                 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'})
+    for tent in range(4):
+        # 1ª tentativa: pedido simples (o que funcionou); depois sem cache e com parâmetro novo
+        h = {'User-Agent': UA, 'Accept': '*/*'}
+        u = url
+        if tent:
+            h.update({'Cache-Control': 'no-cache', 'Pragma': 'no-cache'})
+            u = url + ('&' if '?' in url else '?') + '_=%d' % int(time.time() * 1000)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                if r.status != 200:
-                    raise IOError('http %s' % r.status)
-                return r.read()
+            with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=timeout) as r:
+                b = r.read()
+            if r.status == 200 and b.strip():
+                return b
+            erro = IOError('http %s, %d bytes' % (r.status, len(b)))
         except Exception as e:
             erro = e
-            time.sleep(2 * (tent + 1))
+        time.sleep(3 * (tent + 1))
     raise erro
 
 
