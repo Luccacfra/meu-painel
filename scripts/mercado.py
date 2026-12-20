@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Gera data/mercado.json (CDI, Selic, IPCA, TR, Tesouro Direto, Ibovespa e ativos).
+"""Gera data/mercado.json (CDI, Selic, IPCA, TR, Tesouro Direto, Ibovespa e ativos)
+e mantém data/hist.json (séries históricas: CDI diário, IPCA mensal, Ibovespa diário).
 
 Só biblioteca padrão. Se uma fonte falhar, mantém o valor anterior daquela parte.
 Nunca grava arquivo vazio ou quebrado; só grava se algo mudou.
@@ -20,6 +21,8 @@ TD_CSV = ('https://www.tesourotransparente.gov.br/ckan/dataset/' + TD_DATASET +
 TD_CKAN = 'https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=' + TD_DATASET
 YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=1y&interval=1d'
 BRAPI = 'https://brapi.dev/api/quote/{t}'
+SGS_FAIXA = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{n}/dados?formato=json&dataInicial={i}&dataFinal={f}'
+YAHOO_HIST = 'https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP?range={r}&interval=1d'
 BRAPI_LIVRES = {'PETR4', 'VALE3', 'ITUB4', 'MGLU3'}  # funcionam sem token
 
 TICKERS = {
@@ -271,6 +274,100 @@ def lista_tickers(arq):
     return ts[:40]
 
 
+# ---------- histórico (data/hist.json) ----------
+def sgs_faixa(n, ini, fim):
+    """Série do BCB entre duas datas, em pedidos de até ~10 anos (limite da API)."""
+    out = {}
+    while ini <= fim:
+        f = min(fim, ini + timedelta(days=3600))
+        j = json.loads(baixa('hist_sgs%d.json' % n, SGS_FAIXA.format(
+            n=n, i=ini.strftime('%d/%m/%Y'), f=f.strftime('%d/%m/%Y'))).decode('utf-8'))
+        if not isinstance(j, list):
+            raise ValueError('série %d: resposta inesperada' % n)
+        for x in j:
+            v = num(x.get('valor'))
+            if v is not None:
+                out[iso(x['data'])] = v
+        ini = f + timedelta(days=1)
+    return out
+
+
+def hist_cdi(ant, hoje):
+    ult = max(ant) if ant else None
+    ini = date.fromisoformat(ult) - timedelta(days=10) if ult else hoje - timedelta(days=3 * 365 + 10)
+    d = {k: round(v, 6) for k, v in sgs_faixa(12, ini, hoje).items() if 0 < v < 1}
+    if not d:
+        raise ValueError('CDI vazio')
+    return d
+
+
+def hist_ipca(ant, hoje):
+    ult = max(ant) if ant else None
+    ini = date.fromisoformat(ult + '-01') - timedelta(days=95) if ult else hoje - timedelta(days=3 * 365 + 40)
+    d = {k[:7]: round(v, 2) for k, v in sgs_faixa(433, ini, hoje).items() if -5 < v < 10}
+    if not d:
+        raise ValueError('IPCA vazio')
+    return d
+
+
+def hist_ibov(ant, hoje):
+    ult = max(ant) if ant else None
+    r = '5y' if not ult or (hoje - date.fromisoformat(ult)).days > 20 else '1mo'
+    j = json.loads(baixa('hist_ibov_%s.json' % r, YAHOO_HIST.format(r=r)).decode('utf-8'))
+    res = j['chart']['result'][0]
+    ts = res.get('timestamp') or []
+    cl = (res.get('indicators', {}).get('quote') or [{}])[0].get('close') or []
+    d = {}
+    for t, c in zip(ts, cl):
+        if c is not None and math.isfinite(c) and c > 1000:
+            d[datetime.fromtimestamp(t - 3 * 3600, timezone.utc).strftime('%Y-%m-%d')] = round(c)
+    if not d:
+        raise ValueError('Ibovespa sem pontos')
+    return d
+
+
+def atualiza_hist(arq, hoje):
+    """Acrescenta os dias novos ao data/hist.json. Cada série que falhar fica como estava."""
+    try:
+        with open(arq, encoding='utf-8') as f:
+            ant = json.load(f)
+        if not isinstance(ant, dict):
+            ant = {}
+    except Exception:
+        ant = {}
+    novo = {}
+    for k in ('cdi', 'ipca', 'ibov'):
+        v = ant.get(k)
+        novo[k] = dict(v) if isinstance(v, dict) else {}
+    hj = date.fromisoformat(hoje)
+    falhas = []
+    for k, f in (('cdi', hist_cdi), ('ipca', hist_ipca), ('ibov', hist_ibov)):
+        try:
+            novo[k].update(f(novo[k], hj))
+        except Exception as e:
+            falhas.append(k)
+            log('hist: falhou %s: %r (mantém o anterior)' % (k, e))
+    if not any(novo.values()):
+        log('hist: nada para gravar')
+        return falhas
+    for k in novo:
+        novo[k] = dict(sorted((d, v) for d, v in novo[k].items() if d[:10] <= hoje))
+    if all(novo[k] == (ant.get(k) or {}) for k in novo):
+        log('hist: nada mudou')
+        return falhas
+    saida = {'atualizado': datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')}
+    saida.update(novo)
+    txt = json.dumps(saida, ensure_ascii=False, indent=0, separators=(',', ':'), allow_nan=False)
+    json.loads(txt)
+    os.makedirs(os.path.dirname(os.path.abspath(arq)), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(arq)), suffix='.tmp')
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
+        f.write(txt + '\n')
+    os.replace(tmp, arq)
+    log('hist: gravado %s (cdi %d, ipca %d, ibov %d dias)' % (arq, len(novo['cdi']), len(novo['ipca']), len(novo['ibov'])))
+    return falhas
+
+
 # ---------- montagem ----------
 def valido(m):
     try:
@@ -289,10 +386,15 @@ def main():
     ap.add_argument('--offline', help='pasta com respostas salvas')
     ap.add_argument('--out', default=os.path.join(RAIZ, 'data', 'mercado.json'))
     ap.add_argument('--tickers', default=os.path.join(RAIZ, 'data', 'tickers.txt'))
+    ap.add_argument('--hist', default=os.path.join(RAIZ, 'data', 'hist.json'))
     ap.add_argument('--hoje', help='data de hoje (testes), aaaa-mm-dd')
     a = ap.parse_args()
     OFFLINE = a.offline
     hoje = a.hoje or date.today().isoformat()
+    try:
+        atualiza_hist(a.hist, hoje)
+    except Exception as e:  # o histórico nunca impede o mercado.json
+        log('hist: erro %r' % e)
     token = os.environ.get('BRAPI_TOKEN', '').strip()
 
     try:

@@ -26,13 +26,14 @@ jobs:
         run: python3 scripts/mercado.py
 
       - name: Confere o JSON
-        run: python3 -c "import json; json.load(open('data/mercado.json'))"
+        run: python3 -c "import json, os; json.load(open('data/mercado.json')); os.path.exists('data/hist.json') and json.load(open('data/hist.json'))"
 
       - name: Salva se mudou
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/mercado.json
+          if [ -f data/hist.json ]; then git add data/hist.json; fi
           if git diff --cached --quiet; then echo 'Nada mudou.'; exit 0; fi
-          git commit -m 'Dados de mercado atualizados'
+          git commit -m 'Dados de mercado e histórico atualizados'
           git pull --rebase --autostash && git push
