@@ -392,7 +392,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='18 · 19/12';
+const VERSAO='19 · 19/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -924,7 +924,7 @@ function telaCartao(){
 function telaFixas(k){
   const h=hoje(),atual=mkS(h);
   const linha=f=>{const m=modoDe(f),v=diaNoMes(k,f.dia),ok=fxNoMes(f,k),ativo=f.ativo&&f.desde<=k&&!S.fxSkip[f.id+k];
-    const st=!f.ativo?'pausada':f.desde>k?'começa em '+nomeK(f.desde):ok?'<span class="in">paga</span>':m==='pix'?(k===atual&&v<h?'<span class="out">venceu</span>':'a pagar'):'entra sozinha';
+    const st=!f.ativo?'pausada':f.desde>k?'começa em '+nomeK(f.desde):ok?'<span class="in">paga</span>':m==='pix'?(k===atual&&v<h?'<span class="out">venceu</span>':'a pagar'):(k===atual&&v>h?(m==='cartao'?'vai pra fatura dia '+f.dia:'sai dia '+f.dia):'entra sozinha');
     return `<div class="it fxr"><button type="button" class="lrb" data-efx="${f.id}" aria-label="Editar ${esc(f.nome)}">${ico(icoNome(f.cat),corCat(f.cat))}<span class="grow"><span class="t1">${esc(f.nome)}</span><span class="t2">dia ${f.dia} · ${st}${m!=='cartao'?' · '+esc(nomeCart(f.cart)):''}</span></span><span class="v">${brl(f.valor)}</span></button>${m==='pix'&&ativo&&!ok&&k===atual?`<button data-pfx="${f.id}">Paguei</button>`:''}</div>`};
   const blocos=Object.entries(MODO).map(([m,n])=>{const ls=S.fixos.filter(f=>modoDe(f)===m).sort((a,b)=>a.dia-b.dia);return ls.length?`<h2>${n}</h2><p class="mut" style="margin:-4px 0 10px">${NOTA_MODO[m]}</p><div class="list">${ls.map(linha).join('')}</div>`:''}).join('');
   const tot=soma(S.fixos.filter(f=>f.ativo)),totR=soma(S.rendas.filter(r=>r.ativo));
@@ -1898,8 +1898,16 @@ function abrirFixo(f){
     if(!$('#xn').value.trim()||!(v>0))return;
     const h=hoje(),desde=f.desde||(diaNoMes(mkS(h),dia)<h?proxK(mkS(h)):mkS(h));
     const o={id:f.id||uid(),nome:$('#xn').value.trim(),valor:v,cat:$('#xc').value,cart:modo==='cartao'?'Cartão':cart,...(modo==='cartao'?{cc:fcc}:{}),modo,dia,ativo,desde};
-    S.fixos=S.fixos.filter(x=>x.id!==o.id).concat(o);salvar();dlg.close();render()};
+    S.fixos=S.fixos.filter(x=>x.id!==o.id).concat(o);
+    if(ed)ajustaGerado('fx',o.id,o.dia,{valor:o.valor,cat:o.cat,desc:o.nome,cart:o.cart==='Cartão'?'Cartão':o.cart});
+    salvar();dlg.close();render()};
   dlg.showModal();
+}
+// ao mudar o dia de uma conta/entrada fixa, corrige o lançamento automático deste mês
+function ajustaGerado(campo,id,dia,patch){
+  const h=hoje(),k=mkS(h),l=S.lanc.find(x=>x[campo]===id&&mkS(x.data)===k);if(!l)return;
+  const nd=diaNoMes(k,dia);
+  if(nd>h)S.lanc=S.lanc.filter(x=>x!==l);else Object.assign(l,{data:nd,...patch});
 }
 function abrirRenda(r){
   const ed=!!r;r=r||{nome:'Salário',tipo:'Salário',valor:'',dia:5,cart:conta1(),ativo:true};
@@ -1922,7 +1930,9 @@ function abrirRenda(r){
     if(!$('#rn').value.trim()){$('#rn').focus();return}if(!(v>0)){$('#rvv').focus();return}
     const h=hoje(),desde=r.desde||(diaNoMes(mkS(h),dia)<h?proxK(mkS(h)):mkS(h));
     const o={id:r.id||uid(),nome:$('#rn').value.trim(),tipo:$('#rt').value,valor:v,dia,cart,ativo,desde};
-    S.rendas=S.rendas.filter(x=>x.id!==o.id).concat(o);salvar();dlg.close();render()};
+    S.rendas=S.rendas.filter(x=>x.id!==o.id).concat(o);
+    if(ed)ajustaGerado('rf',o.id,o.dia,{valor:o.valor,desc:o.nome});
+    salvar();dlg.close();render()};
   dlg.showModal();
 }
 function abrirMeta(m){
