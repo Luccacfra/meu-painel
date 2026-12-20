@@ -1,0 +1,206 @@
+{
+ "atualizado": "2026-12-18T22:05:00Z",
+ "exemplo": true,
+ "indices": {
+  "ibov": {
+   "pontos": 158420,
+   "var": 0.71,
+   "var12m": 30.93,
+   "data": "2026-12-18"
+  }
+ },
+ "ativos": {
+  "BOVA11": {
+   "nome": "ETF Ibovespa",
+   "preco": 153.12,
+   "var": 0.7,
+   "var12m": 30.31,
+   "data": "2026-12-18"
+  },
+  "IVVB11": {
+   "nome": "ETF S&P 500 (EUA)",
+   "preco": 389.4,
+   "var": -0.46,
+   "var12m": 17.96,
+   "data": "2026-12-18"
+  },
+  "SMAL11": {
+   "nome": "ETF Small Caps",
+   "preco": 112.4,
+   "var": 0.42,
+   "var12m": 18.2,
+   "data": "2026-12-18"
+  },
+  "HASH11": {
+   "nome": "ETF Criptomoedas",
+   "preco": 71.35,
+   "var": 1.78,
+   "var12m": 15.08,
+   "data": "2026-12-18"
+  },
+  "MXRF11": {
+   "nome": "FII Maxi Renda",
+   "preco": 9.62,
+   "var": -0.1,
+   "var12m": 3.1,
+   "data": "2026-12-18"
+  },
+  "KNRI11": {
+   "nome": "FII Kinea Renda",
+   "preco": 158.9,
+   "var": 0.25,
+   "var12m": 9.8,
+   "data": "2026-12-18"
+  },
+  "HGLG11": {
+   "nome": "FII CSHG Logística",
+   "preco": 162.35,
+   "var": -0.31,
+   "var12m": 6.4,
+   "data": "2026-12-18"
+  },
+  "PETR4": {
+   "nome": "Petrobras PN",
+   "preco": 31.84,
+   "var": -0.81,
+   "data": "2026-12-18",
+   "var12m": -4.2
+  },
+  "VALE3": {
+   "nome": "Vale ON",
+   "preco": 61.2,
+   "var": 1.12,
+   "var12m": 8.7,
+   "data": "2026-12-18"
+  },
+  "ITUB4": {
+   "nome": "Itaú Unibanco PN",
+   "preco": 39.85,
+   "var": 0.38,
+   "var12m": 21.5,
+   "data": "2026-12-18"
+  }
+ },
+ "cdi": {
+  "aa": 13.65,
+  "dia": 0.050788,
+  "data": "2026-12-18"
+ },
+ "selic": {
+  "meta": 13.75,
+  "data": "2026-12-18"
+ },
+ "ipca": {
+  "m12": 3.59,
+  "mes": 0.18,
+  "ref": "2026-11"
+ },
+ "tr": {
+  "mes": 0.172,
+  "data": "2026-12-18"
+ },
+ "tesouro": [
+  {
+   "nome": "Tesouro Selic 2029",
+   "tipo": "selic",
+   "venc": "2029-03-01",
+   "taxa": 0.05,
+   "preco": 17412.35,
+   "min": 174.12,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro Selic 2031",
+   "tipo": "selic",
+   "venc": "2031-03-01",
+   "taxa": 0.1,
+   "preco": 17301.1,
+   "min": 173.01,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro Prefixado 2029",
+   "tipo": "pre",
+   "venc": "2029-01-01",
+   "taxa": 13.62,
+   "preco": 747.12,
+   "min": 37.36,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro Prefixado 2032",
+   "tipo": "pre",
+   "venc": "2032-01-01",
+   "taxa": 13.85,
+   "preco": 500.83,
+   "min": 30.05,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro Prefixado com Juros Semestrais 2037",
+   "tipo": "pre",
+   "venc": "2037-01-01",
+   "taxa": 13.95,
+   "preco": 880.44,
+   "min": 35.22,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro IPCA+ 2029",
+   "tipo": "ipca",
+   "venc": "2029-05-15",
+   "taxa": 7.85,
+   "preco": 3425.2,
+   "min": 34.25,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro IPCA+ 2035",
+   "tipo": "ipca",
+   "venc": "2035-05-15",
+   "taxa": 7.42,
+   "preco": 2287.61,
+   "min": 45.75,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro IPCA+ com Juros Semestrais 2040",
+   "tipo": "ipca",
+   "venc": "2040-08-15",
+   "taxa": 7.25,
+   "preco": 4181.9,
+   "min": 41.82,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro IPCA+ 2045",
+   "tipo": "ipca",
+   "venc": "2045-05-15",
+   "taxa": 7.08,
+   "preco": 1130.25,
+   "min": 33.91,
+   "data": "2026-12-18"
+  },
+  {
+   "nome": "Tesouro Renda+ Aposentadoria Extra 2065",
+   "tipo": "renda",
+   "venc": "2084-12-15",
+   "taxa": 7.05,
+   "preco": 1403.77,
+   "min": 42.11,
+   "data": "2026-12-18",
+   "inicio": "2065-01-15"
+  },
+  {
+   "nome": "Tesouro Educa+ 2035",
+   "tipo": "educa",
+   "venc": "2039-12-15",
+   "taxa": 7.5,
+   "preco": 3020.15,
+   "min": 30.2,
+   "data": "2026-12-18",
+   "inicio": "2035-01-15"
+  }
+ ],
+ "falhas": []
+}

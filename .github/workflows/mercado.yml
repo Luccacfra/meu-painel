@@ -1,0 +1,38 @@
+name: Dados de mercado
+
+on:
+  schedule:
+    - cron: '7 22 * * 1-5'   # 19h07 em Brasília, depois do fechamento
+    - cron: '7 11 * * 1-5'   # 8h07 em Brasília (CDI e Tesouro do dia anterior)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mercado
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixa os dados
+        env:
+          BRAPI_TOKEN: ${{ secrets.BRAPI_TOKEN }}   # opcional
+        run: python3 scripts/mercado.py
+
+      - name: Confere o JSON
+        run: python3 -c "import json; json.load(open('data/mercado.json'))"
+
+      - name: Salva se mudou
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/mercado.json
+          if git diff --cached --quiet; then echo 'Nada mudou.'; exit 0; fi
+          git commit -m 'Dados de mercado atualizados'
+          git pull --rebase --autostash && git push

@@ -1,0 +1,5 @@
+# Tickers extras para acompanhar na aba Mercado (um por linha).
+# Os 10 padrão já entram sozinhos: BOVA11 IVVB11 SMAL11 HASH11 MXRF11 KNRI11 HGLG11 PETR4 VALE3 ITUB4
+# Exemplos (tire o # para ativar):
+# WEGE3
+# XPML11
