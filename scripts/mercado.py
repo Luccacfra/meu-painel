@@ -103,7 +103,7 @@ def pega_selic():
     d, v = sgs(432, 1)[-1]
     if not 0 < v < 100:
         raise ValueError('Selic fora da faixa')
-    return {'meta': v, 'data': d}
+    return {'meta': v, 'data': min(d, date.today().isoformat())}  # a série traz datas futuras (vigência)
 
 
 def pega_ipca():
