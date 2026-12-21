@@ -708,7 +708,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='22 · 20/12';
+const VERSAO='23 · 21/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -790,6 +790,9 @@ const aliqIR=d=>d<=180?22.5:d<=360?20:d<=720?17.5:15;
 // CDI diário do Banco Central (série 12, % ao dia); sem o dado do dia, usa o CDI digitado
 if(!S.cdiHist||typeof S.cdiHist!=='object')S.cdiHist={};
 const cdiFixo=()=>Math.pow(1+S.cdi/100,1/252)-1;
+const dmenos=k=>{const d=dt(k);d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+// D+1 (Mercado Pago): o rendimento de cada dia útil aparece na manhã do dia útil seguinte; dinheiro que entra em fim de semana começa a render na segunda
+const ehD1=v=>v.d1!=null?!!v.d1:v.teto>0;
 const dmais=k=>{const d=dt(k);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 let cacheFat={};
 // fator acumulado de (ini, fim]: cada dia útil rende o CDI do dia útil anterior
@@ -822,21 +825,23 @@ function calcPoup(v,ate){
 function calcInv(v,ate){
   if(v.tipo==='poup')return calcPoup(v,ate);
   const fim=v.venc&&v.venc<ate?v.venc:ate;
+  const D1=ehD1(v)&&!(v.venc&&v.venc<ate),fimC=D1?dmenos(ultUtilAntes(fim)):fim,iniC=k=>D1?dmenos(k):k;
   const cdiDia=cdiFixo(),pa=v.pctAcima||100;
   const lotes=[{data:v.data,valor:v.valor}].concat(v.apo||[]).filter(l=>l.data<=ate);
   const totP=lotes.reduce((s,l)=>s+l.valor,0),q=v.teto>0&&totP>v.teto?v.teto/totP:1;
   const resg=(v.resg||[]).filter(x=>x.data<=ate);
   let bruto=0,P=0,rend=0,iof=0,ir=0,diaHoje=0;
   for(const l of lotes){
-    const du=Math.max(0,diasUteis(l.data,fim)),dc=Math.max(0,diasCorridos(l.data,fim));
+    const dc=Math.max(0,diasCorridos(l.data,fim));
     const fr=resg.filter(x=>x.data>=l.data).reduce((m,x)=>m*(1-x.f),1);
-    const a=fatorCDI(l.data,fim,v.pct),b=q<1?fatorCDI(l.data,fim,pa):1;
+    const a=fatorCDI(iniC(l.data),fimC,v.pct),b=q<1?fatorCDI(iniC(l.data),fimC,pa):1;
     const br=l.valor*fr*(q*a+(1-q)*b),re=br-l.valor*fr,io=dc<30?re*(IOF[Math.max(0,dc-1)]||0)/100:0;
-    bruto+=br;P+=l.valor*fr;rend+=re;iof+=io;ir+=(re-io)*aliqIR(dc)/100;
-    diaHoje+=l.valor*fr*cdiDia*(q*a*v.pct+(1-q)*b*pa)/100;
+    const k=v.liqIR>0?1-v.liqIR/100:1; // rendimento já vem líquido de IR (cofrinho do Mercado Pago)
+    bruto+=l.valor*fr+re*k;P+=l.valor*fr;rend+=re*k;if(!(v.liqIR>0)){iof+=io;ir+=(re-io)*aliqIR(dc)/100}
+    diaHoje+=l.valor*fr*cdiDia*(q*a*v.pct+(1-q)*b*pa)/100*k;
   }
-  const du=Math.max(0,diasUteis(v.data,fim)),dc=Math.max(0,diasCorridos(v.data,fim));
-  return{du,dc,bruto,P,rend,iof,ir,liq:bruto-iof-ir,diaHoje,aa:(Math.pow(1+cdiDia*v.pct/100,252)-1)*100};
+  const du=Math.max(0,diasUteis(iniC(v.data),fimC)),dc=Math.max(0,diasCorridos(v.data,fim));
+  return{du,d1:D1,dc,bruto,P,rend,iof,ir,liq:bruto-iof-ir,diaHoje,aa:(Math.pow(1+cdiDia*v.pct/100,252)-1)*100};
 }
 
 // ---------- tema ----------
@@ -2041,11 +2046,11 @@ function telaInv(){
   const cards=ativos.map(v=>{const r=calcInv(v,t),tr=(v.resg||[]).reduce((s,x)=>s+x.valor,0);return `
    <div class="inv"><div class="top"><b>${esc(v.nome)}${v.reserva?'<span class="tag">reserva</span>':''}</b><span class="mut">${r.poup?'Poupança · ≈ '+r.mes.toFixed(2).replace('.',',')+'% a.m.':v.pct+'% do CDI · ≈ '+r.aa.toFixed(1).replace('.',',')+'% a.a.'}</span></div>
    <div class="g"><div><span class="mut">Aplicado${(v.resg||[]).length?' (restante)':''}</span><b>${brl(r.P)}</b></div><div><span class="mut">Valor bruto hoje</span><b>${brl(r.bruto)}</b></div>
-   <div><span class="mut">Rendeu (bruto)</span><b class="in">${brl(r.rend)}</b></div><div><span class="mut">Líquido se resgatar</span><b>${brl(r.liq)}</b></div>
+   <div><span class="mut">Rendeu (${v.liqIR>0?'já sem IR':'bruto'})</span><b class="in">${brl(r.rend)}</b></div><div><span class="mut">Líquido se resgatar</span><b>${brl(r.liq)}</b></div>
    ${r.poup?`<div><span class="mut">Próximo rendimento</span><b>${r.prox?fmtData(r.prox):'—'}</b></div><div><span class="mut">Cai nesse dia</span><b class="in">≈ ${brl(r.proxV)}</b></div></div>
    <p class="note">Rende no aniversário de cada depósito, uma vez por mês. Sem Imposto de Renda. Se tirar antes do aniversário, perde o rendimento daquele mês.`
-   :`<div><span class="mut">Rende por dia útil</span><b>${brl(r.diaHoje)}</b></div><div><span class="mut">IR atual</span><b>${aliqIR(r.dc).toString().replace('.',',')}%${r.iof>0?' + IOF':''}</b></div></div>
-   <p class="note">Desde ${fmtData(v.data)}: ${r.du} dias úteis, ${r.dc} corridos.${v.venc?' Liberado em '+fmtData(v.venc)+'.':' Liquidez diária.'}`}${v.teto>0?' Acima de '+brl(v.teto)+' rende '+(v.pctAcima||100)+'% do CDI.':''}${(v.apo||[]).length?' Aportes: '+v.apo.length+'.':''}${tr?' Já resgatou '+brl(tr)+'.':''}</p>
+   :`<div><span class="mut">Rende por dia útil</span><b>${brl(r.diaHoje)}</b></div><div><span class="mut">IR atual</span><b>${v.liqIR>0?'Já descontado ('+String(v.liqIR).replace('.',',')+'%)':aliqIR(r.dc).toString().replace('.',',')+'%'+(r.iof>0?' + IOF':'')}</b></div></div>
+   <p class="note">Desde ${fmtData(v.data)}: ${r.du} ${r.du===1?'dia útil':'dias úteis'} com rendimento creditado, ${r.dc} ${r.dc===1?'dia corrido':'corridos'}.${r.d1?' O rendimento de cada dia útil entra na manhã do dia útil seguinte.':''}${v.venc?' Liberado em '+fmtData(v.venc)+'.':' Liquidez diária.'}`}${v.teto>0?' Acima de '+brl(v.teto)+' rende '+(v.pctAcima||100)+'% do CDI.':''}${(v.apo||[]).length?' Aportes: '+v.apo.length+'.':''}${tr?' Já resgatou '+brl(tr)+'.':''}</p>
    <div class="row" style="margin-top:10px"><button class="pri" data-apo="${v.id}">Aplicar mais</button><button class="ghost" data-resg="${v.id}">Resgatar</button><button class="ghost" data-einv="${v.id}">Editar</button></div></div>`}).join('')+(fechados?`<p class="note">${fechados} investimento${fechados>1?'s':''} totalmente resgatado${fechados>1?'s':''}. Para reabrir, desfaça o resgate nos lançamentos.</p>`:'');
   const tot=ativos.reduce((s,v)=>s+calcInv(v,t).bruto,0);
   const rv=reservaInfo();
@@ -4013,6 +4018,10 @@ function abrirInv(v){
    <div class="two i-cdi"><div><label for="it">Teto da taxa (R$, opcional)</label><input id="it" inputmode="decimal" value="${n(v.teto)}" placeholder="ex.: 5000"></div>
    <div><label for="ia">% do CDI acima do teto</label><input id="ia" inputmode="decimal" value="${n(v.pctAcima)}"></div></div>
    ${ed?'':`<label>O dinheiro saiu de alguma conta agora?</label>${pick('ico','-',['-'])}<p class="note">Se ele já estava investido, deixe em "Não saiu de conta".</p>`}
+   <div class="i-cdi"><label>Quando o rendimento aparece</label><div class="seg" id="id1"><button type="button" data-d="1">No dia útil seguinte</button><button type="button" data-d="0">No mesmo dia</button></div>
+   <p class="note">Mercado Pago (cofrinho e conta): no dia útil seguinte, de madrugada. Dinheiro que entra no fim de semana só começa a render na segunda.</p></div>
+   <div class="i-cdi"><label>O rendimento já vem sem Imposto de Renda?</label><div class="chips" id="ilq">${[['0','Não'],['22.5','Sim, 22,5%'],['20','Sim, 20%'],['17.5','Sim, 17,5%'],['15','Sim, 15%']].map(([k,t])=>`<button type="button" data-q="${k}">${t}</button>`).join('')}</div>
+   <p class="note">No cofrinho do Mercado Pago o IR já sai de cada rendimento, e o resgate vem sem desconto. A taxa depende de há quanto tempo o dinheiro está lá: até 6 meses 22,5%, até 1 ano 20%, até 2 anos 17,5%, mais que isso 15%.</p></div>
    <label>Faz parte da reserva de emergência?</label><div class="seg" id="irs"><button type="button" data-r="1" aria-pressed="${!!v.reserva}">Sim</button><button type="button" data-r="0" aria-pressed="${!v.reserva}">Não</button></div>
    <p class="note">Se aplicou mais dinheiro depois, cadastre como outro investimento com a nova data.</p>
    <div class="row" style="margin-top:18px">${ed?'<button type="button" class="ghost" id="idel">Excluir</button>':''}<span style="flex:1"></span><button type="button" class="ghost" id="ix">Cancelar</button><button class="pri">Salvar</button></div>`;
@@ -4020,11 +4029,15 @@ function abrirInv(v){
   const tpu=()=>{frm.querySelectorAll('#itp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===tipo));frm.querySelectorAll('.i-cdi').forEach(x=>x.hidden=tipo!=='cdi');
     $('#itpn').textContent=tipo==='poup'?'Rende uma vez por mês, no dia em que o dinheiro entrou. Com a Selic acima de 8,5% ao ano, rende 0,5% ao mês mais a TR, sem Imposto de Renda.':''};
   frm.querySelectorAll('#itp button').forEach(b=>b.onclick=()=>{tipo=b.dataset.c;tpu()});tpu();
+  let d1=ehD1(v);const d1u=()=>frm.querySelectorAll('#id1 button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.d==='1')===d1));
+  frm.querySelectorAll('#id1 button').forEach(b=>b.onclick=()=>{d1=b.dataset.d==='1';d1u()});d1u();
+  let liqIR=+v.liqIR||0;const lqu=()=>frm.querySelectorAll('#ilq button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===liqIR));
+  frm.querySelectorAll('#ilq button').forEach(b=>b.onclick=()=>{liqIR=+b.dataset.q;lqu()});lqu();
   let res=!!v.reserva,tira='-';liga('ico',c=>tira=c);frm.querySelectorAll('#irs button').forEach(b=>b.onclick=()=>{res=b.dataset.r==='1';frm.querySelectorAll('#irs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#ix').onclick=()=>dlg.close();
   if(ed){let arm=false;$('#idel').onclick=e=>{if(!arm){arm=true;e.target.textContent='Toque de novo para excluir';return}S.inv=S.inv.filter(x=>x.id!==v.id);salvar();dlg.close();render()}}
   frm.onsubmit=e=>{e.preventDefault();
-    const o={id:v.id||uid(),nome:$('#in').value.trim(),valor:num($('#iv').value),pct:num($('#ip').value),data:$('#id').value||hoje(),venc:$('#ive').value,teto:num($('#it').value),pctAcima:num($('#ia').value)||100,reserva:res,tipo};
+    const o={id:v.id||uid(),nome:$('#in').value.trim(),valor:num($('#iv').value),pct:num($('#ip').value),data:$('#id').value||hoje(),venc:$('#ive').value,teto:num($('#it').value),pctAcima:num($('#ia').value)||100,reserva:res,tipo,d1,liqIR};
     if(tipo==='poup'){o.pct=0;o.venc='';o.teto=0}
     if(!o.nome||!(o.valor>0)||(tipo==='cdi'&&!(o.pct>0)))return;
     S.inv=S.inv.filter(x=>x.id!==o.id).concat({...v,...o});
