@@ -708,7 +708,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='25 · 23/12';
+const VERSAO='26 · 23/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -1231,7 +1231,7 @@ function telaFin(){
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   ${kpi}
-  ${k===atual?cardTetos(h):''}${avisos}${k===atual?f2Sugs(!!avisos):''}${sal}${k===atual?f2Linha():''}${prev}
+  ${k===atual?cardTetos(h):''}${avisos}${k===atual?(()=>{const f=f2Sugs(!!avisos);return f+confLembretes(!!avisos||!!f)})():''}${sal}${k===atual?f2Linha():''}${prev}
   <h2>Gastos ${graf==='mes'?'mês a mês':graf==='cal'?'no calendário':'dia a dia'}</h2>${graf==='cal'?f2Cal(k):grafico(k)}
   <h2>Para onde foi o dinheiro</h2>
   <div class="donut">${rosca(porCat,total)}<div>${cats||'<p class="mut">Sem gastos neste mês.</p>'}</div></div>
@@ -2097,7 +2097,7 @@ function telaInv(){
   return `${cab('Investimentos')}${subnavI}
   <div class="hero${S.ocultar?' priv':''}"><p>Total investido hoje (bruto)</p><div class="big sens">${brl(tot)}</div>
   <p style="font-size:14px;opacity:.9">CDI usado: ${String(S.cdi).replace('.',',')}% a.a. · referência ${fmtData(S.cdiData)}</p></div>
-  ${i2Topo()}${reserva}${metas}${i2Graf()}
+  ${confLembretes(false)}${i2Topo()}${reserva}${metas}${i2Graf()}
   <h2>Aplicações</h2>${cards||'<div class="empty"><p><b>Nenhum investimento ainda.</b></p><p class="mut">Cadastre o cofrinho, o investimento travado até fevereiro e o saldo em conta.</p></div>'}
   <button class="pri" id="novoInv" style="width:100%;margin-top:6px">+ Novo investimento</button>
   <p class="note">Valores estimados: o banco arredonda diariamente, então pode haver diferença de centavos.</p>`;
@@ -3865,19 +3865,35 @@ function conferirInv(v){
   frm.innerHTML=`<h2 style="margin-top:0">Conferir ${esc(v.nome)}</h2>
    <p class="mut">O app calcula <b style="color:var(--ink)">${brl(r.bruto)}</b> hoje.</p>
    <label for="cfv">Quanto aparece no banco agora? (R$)</label><input id="cfv" inputmode="decimal" required placeholder="0,00">
-   <p class="note">O app guarda a diferença como acerto de rendimento e continua calculando a partir do valor do banco. Use quando os centavos não baterem.</p>
+   <p class="note">O app guarda a diferença como acerto de rendimento e continua calculando a partir do valor do banco.</p>
+   <label>Me lembrar de conferir a cada</label><div class="seg" id="cfn">${[7,15,30,0].map(n=>`<button type="button" data-n="${n}">${n?n+' dias':'Nunca'}</button>`).join('')}</div>
+   ${v.confEm?`<p class="note">Última conferência: ${fmtData(v.confEm)}.</p>`:''}
    ${ult?`<p class="note">Último acerto: ${ult.valor>=0?'+':''}${brl(ult.valor)} em ${fmtData(ult.data)} · ${ajs.length} no total. <button type="button" class="ghost" id="cfz" style="padding:4px 10px">Desfazer último</button></p>`:''}
    <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" id="cfx">Cancelar</button><button class="pri">Acertar</button></div>`;
   $('#cfx').onclick=()=>dlg.close();
+  const cfu=()=>frm.querySelectorAll('#cfn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===(S.confDias??30)));
+  frm.querySelectorAll('#cfn button').forEach(b=>b.onclick=()=>{S.confDias=+b.dataset.n;salvar();cfu()});cfu();
   if(ult)$('#cfz').onclick=()=>{v.ajs.pop();salvar();dlg.close();render()};
   frm.onsubmit=e=>{e.preventDefault();
     const w=parseFloat($('#cfv').value.replace(/\./g,'').replace(',','.'));
     if(!(w>0)){$('#cfv').focus();return}
     const d=Math.round((w-calcInv(v,h).bruto)*100)/100;
     if(d!==0)(v.ajs??=[]).push({data:h,valor:d});
+    v.confEm=h;delete v.confAdia;
     salvar();dlg.close();render();
   };
   dlg.showModal();
+}
+// lembrete de conferir com o banco: a cada S.confDias (padrão 30) dias desde a última conferência
+function confPendentes(){
+  const h=hoje(),n=S.confDias??30;if(!n)return [];
+  return S.inv.filter(v=>!v.fechado&&v.tipo!=='poup'&&!(v.confAdia&&v.confAdia>h)).map(v=>({v,d:diasCorridos(v.confEm||v.data,h)})).filter(x=>x.d>=n);
+}
+function confLembretes(semTitulo){
+  const ps=confPendentes();if(!ps.length)return '';
+  return `${semTitulo?'':'<h2>Pra ficar de olho</h2>'}<div class="list f2-sugs">${ps.map(({v,d})=>`<div class="f2-sug">${ico('up','var(--teal)')}<div class="grow"><div class="t1">Conferir ${esc(v.nome)}</div>
+    <div class="t2">${v.confEm?'Faz '+d+' dias que você não confere com o banco':'Você ainda não conferiu com o banco'}. Leva 10 segundos.</div>
+    <div class="f2-sb"><button type="button" class="pri" data-cfinv="${v.id}">Conferir</button><button type="button" class="ghost" data-cfadia="${v.id}">Depois</button></div></div></div>`).join('')}</div>`;
 }
 function abrirResg(v){
   const h=hoje(),ult=ultEv(v),r=calcInv(v,h);
@@ -4214,6 +4230,7 @@ $('#app').addEventListener('click',async e=>{
   if(t.dataset.apo)abrirApo(S.inv.find(x=>x.id===t.dataset.apo));
   if(t.dataset.desapl){const l=S.lanc.find(x=>x.id===t.dataset.desapl),v=l&&S.inv.find(x=>x.id===l.inv);
     if(l){if(v&&l.ap)v.apo=(v.apo||[]).filter(x=>x.id!==l.ap);S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
+  if(t.dataset.cfadia){const v=S.inv.find(x=>x.id===t.dataset.cfadia);if(v){v.confAdia=somaDiasF(hoje(),7);salvar();render()}}
   if(t.dataset.cfinv)conferirInv(S.inv.find(x=>x.id===t.dataset.cfinv));
   if(t.dataset.resg)abrirResg(S.inv.find(x=>x.id===t.dataset.resg));
   if(t.dataset.desres){const l=S.lanc.find(x=>x.id===t.dataset.desres),v=l&&S.inv.find(x=>x.id===l.inv);
