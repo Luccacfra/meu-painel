@@ -708,7 +708,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='23 · 21/12';
+const VERSAO='24 · 23/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -843,6 +843,29 @@ function calcInv(v,ate){
   const du=Math.max(0,diasUteis(iniC(v.data),fimC)),dc=Math.max(0,diasCorridos(v.data,fim));
   return{du,d1:D1,dc,bruto,P,rend,iof,ir,liq:bruto-iof-ir,diaHoje,aa:(Math.pow(1+cdiDia*v.pct/100,252)-1)*100};
 }
+
+// ---------- som de toque ----------
+let actx=null;
+function tap(forca){
+  const som=S.som||'off';
+  if(S.vib&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+  if(som==='off')return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    const t=actx.currentTime,g=actx.createGain();g.connect(actx.destination);
+    if(som==='suave'){ // blip curto, tom que desce
+      const o=actx.createOscillator();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(520,t+.05);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+      o.connect(g);o.start(t);o.stop(t+.08);
+    }else{ // clique seco: ruído bem curto filtrado
+      const n=Math.floor(actx.sampleRate*.012),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+      const src=actx.createBufferSource(),f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.8;
+      src.buffer=buf;g.gain.value=.5;src.connect(f);f.connect(g);src.start(t);
+    }
+  }catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a,[role=button],summary,.it[data-id],input[type=checkbox]');if(b&&!b.disabled&&!b.dataset.som&&!b.dataset.vib)tap()},true);
 
 // ---------- tema ----------
 const ICO={auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
@@ -3570,6 +3593,10 @@ function telaAj(){
   return `${cab('Ajustes')}
   <h2>Tema</h2>
   <div class="seg" id="segTema">${['auto','claro','escuro'].map(t=>`<button type="button" data-tema="${t}" aria-pressed="${S.tema===t}">${NOME_TEMA[t]}</button>`).join('')}</div>
+  <h2>Som e vibração ao tocar</h2>
+  <div class="seg" id="segSom">${[['off','Sem som'],['suave','Suave'],['clique','Clique']].map(([k,n])=>`<button type="button" data-som="${k}" aria-pressed="${(S.som||'off')===k}">${n}</button>`).join('')}</div>
+  ${'vibrate' in navigator?`<div class="seg" style="margin-top:8px">${[['0','Sem vibrar'],['1','Vibrar de leve']].map(([k,n])=>`<button type="button" data-vib="${k}" aria-pressed="${(S.vib?'1':'0')===k}">${n}</button>`).join('')}</div>`:''}
+  <p class="note">Um toque curtinho quando você aperta um botão. O volume é o de mídia do celular.</p>
   <h2>Abas e carteiras</h2>
   <div class="list">${[['trab','Trabalho'],['est','Estudos']].map(([k,n])=>`<div class="it"><div class="grow">Aba ${n}</div><div class="seg" style="min-width:180px">${['1','0'].map(v=>`<button type="button" data-aba="${k}|${v}" aria-pressed="${(S.abas?.[k]!==false)===(v==='1')}">${v==='1'?'Mostrar':'Esconder'}</button>`).join('')}</div></div>`).join('')}
   ${[['VA','Vale-alimentação'],['VT','Vale-transporte']].map(([k,n])=>`<div class="it"><div class="grow">${n}</div><div class="seg" style="min-width:180px">${['1','0'].map(v=>`<button type="button" data-vale="${k}|${v}" aria-pressed="${(S.vales?.[k]!==false)===(v==='1')}">${v==='1'?'Uso':'Não uso'}</button>`).join('')}</div></div>`).join('')}</div>
@@ -4175,6 +4202,8 @@ $('#app').addEventListener('click',async e=>{
   if(t.dataset.goinv){aba='inv';render();scrollTo(0,0)}
   if(t.dataset.grp){const c=S.cats[+t.dataset.grp];c.g=c.g==='n'?'d':'n';salvar();render()}
   if(t.id==='tgTema'){S.tema={auto:'claro',claro:'escuro',escuro:'auto'}[S.tema];salvar();aplicaTema();render()}
+  if(t.dataset.som){S.som=t.dataset.som;salvar();render();tap(true)}
+  if(t.dataset.vib){S.vib=t.dataset.vib==='1';salvar();render();tap(true)}
   if(t.dataset.tema){S.tema=t.dataset.tema;salvar();aplicaTema();render()}
   if(t.dataset.einv)abrirInv(S.inv.find(x=>x.id===t.dataset.einv));
   if(t.id==='salvaCdi'){const v=parseFloat($('#cdi').value.replace(',','.'));if(v>0){S.cdi=v;S.cdiData=$('#cdiData').value||hoje();salvar();$('#cdiMsg').textContent='CDI salvo.'}}
