@@ -708,7 +708,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='24 · 23/12';
+const VERSAO='25 · 23/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -840,6 +840,8 @@ function calcInv(v,ate){
     bruto+=l.valor*fr+re*k;P+=l.valor*fr;rend+=re*k;if(!(v.liqIR>0)){iof+=io;ir+=(re-io)*aliqIR(dc)/100}
     diaHoje+=l.valor*fr*cdiDia*(q*a*v.pct+(1-q)*b*pa)/100*k;
   }
+  // acertos feitos em "Conferir com o banco" (diferença de centavos entre a conta do app e a do banco)
+  for(const j of (v.ajs||[]).filter(j=>j.data<=ate)){const fr=resg.filter(x=>x.data>=j.data).reduce((m,x)=>m*(1-x.f),1);bruto+=j.valor*fr;rend+=j.valor*fr}
   const du=Math.max(0,diasUteis(iniC(v.data),fimC)),dc=Math.max(0,diasCorridos(v.data,fim));
   return{du,d1:D1,dc,bruto,P,rend,iof,ir,liq:bruto-iof-ir,diaHoje,aa:(Math.pow(1+cdiDia*v.pct/100,252)-1)*100};
 }
@@ -2074,7 +2076,7 @@ function telaInv(){
    <p class="note">Rende no aniversário de cada depósito, uma vez por mês. Sem Imposto de Renda. Se tirar antes do aniversário, perde o rendimento daquele mês.`
    :`<div><span class="mut">Rende por dia útil</span><b>${brl(r.diaHoje)}</b></div><div><span class="mut">IR atual</span><b>${v.liqIR>0?'Já descontado ('+String(v.liqIR).replace('.',',')+'%)':aliqIR(r.dc).toString().replace('.',',')+'%'+(r.iof>0?' + IOF':'')}</b></div></div>
    <p class="note">Desde ${fmtData(v.data)}: ${r.du} ${r.du===1?'dia útil':'dias úteis'} com rendimento creditado, ${r.dc} ${r.dc===1?'dia corrido':'corridos'}.${r.d1?' O rendimento de cada dia útil entra na manhã do dia útil seguinte.':''}${v.venc?' Liberado em '+fmtData(v.venc)+'.':' Liquidez diária.'}`}${v.teto>0?' Acima de '+brl(v.teto)+' rende '+(v.pctAcima||100)+'% do CDI.':''}${(v.apo||[]).length?' Aportes: '+v.apo.length+'.':''}${tr?' Já resgatou '+brl(tr)+'.':''}</p>
-   <div class="row" style="margin-top:10px"><button class="pri" data-apo="${v.id}">Aplicar mais</button><button class="ghost" data-resg="${v.id}">Resgatar</button><button class="ghost" data-einv="${v.id}">Editar</button></div></div>`}).join('')+(fechados?`<p class="note">${fechados} investimento${fechados>1?'s':''} totalmente resgatado${fechados>1?'s':''}. Para reabrir, desfaça o resgate nos lançamentos.</p>`:'');
+   <div class="row" style="margin-top:10px"><button class="pri" data-apo="${v.id}">Aplicar mais</button><button class="ghost" data-resg="${v.id}">Resgatar</button><button class="ghost" data-einv="${v.id}">Editar</button></div>${v.tipo!=='poup'?`<button class="ghost" data-cfinv="${v.id}" style="width:100%;margin-top:8px">Conferir com o banco</button>`:''}</div>`}).join('')+(fechados?`<p class="note">${fechados} investimento${fechados>1?'s':''} totalmente resgatado${fechados>1?'s':''}. Para reabrir, desfaça o resgate nos lançamentos.</p>`:'');
   const tot=ativos.reduce((s,v)=>s+calcInv(v,t).bruto,0);
   const rv=reservaInfo();
   const reserva=`<h2>Reserva de emergência</h2><div class="inv">
@@ -3858,6 +3860,25 @@ function abrirApo(v){
     salvar();dlg.close();render()};
   dlg.showModal();setTimeout(()=>$('#av').focus(),50);
 }
+function conferirInv(v){
+  const h=hoje(),r=calcInv(v,h),ajs=v.ajs||[],ult=ajs[ajs.length-1];
+  frm.innerHTML=`<h2 style="margin-top:0">Conferir ${esc(v.nome)}</h2>
+   <p class="mut">O app calcula <b style="color:var(--ink)">${brl(r.bruto)}</b> hoje.</p>
+   <label for="cfv">Quanto aparece no banco agora? (R$)</label><input id="cfv" inputmode="decimal" required placeholder="0,00">
+   <p class="note">O app guarda a diferença como acerto de rendimento e continua calculando a partir do valor do banco. Use quando os centavos não baterem.</p>
+   ${ult?`<p class="note">Último acerto: ${ult.valor>=0?'+':''}${brl(ult.valor)} em ${fmtData(ult.data)} · ${ajs.length} no total. <button type="button" class="ghost" id="cfz" style="padding:4px 10px">Desfazer último</button></p>`:''}
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" id="cfx">Cancelar</button><button class="pri">Acertar</button></div>`;
+  $('#cfx').onclick=()=>dlg.close();
+  if(ult)$('#cfz').onclick=()=>{v.ajs.pop();salvar();dlg.close();render()};
+  frm.onsubmit=e=>{e.preventDefault();
+    const w=parseFloat($('#cfv').value.replace(/\./g,'').replace(',','.'));
+    if(!(w>0)){$('#cfv').focus();return}
+    const d=Math.round((w-calcInv(v,h).bruto)*100)/100;
+    if(d!==0)(v.ajs??=[]).push({data:h,valor:d});
+    salvar();dlg.close();render();
+  };
+  dlg.showModal();
+}
 function abrirResg(v){
   const h=hoje(),ult=ultEv(v),r=calcInv(v,h);
   const preso=v.venc&&h<v.venc;
@@ -4193,6 +4214,7 @@ $('#app').addEventListener('click',async e=>{
   if(t.dataset.apo)abrirApo(S.inv.find(x=>x.id===t.dataset.apo));
   if(t.dataset.desapl){const l=S.lanc.find(x=>x.id===t.dataset.desapl),v=l&&S.inv.find(x=>x.id===l.inv);
     if(l){if(v&&l.ap)v.apo=(v.apo||[]).filter(x=>x.id!==l.ap);S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
+  if(t.dataset.cfinv)conferirInv(S.inv.find(x=>x.id===t.dataset.cfinv));
   if(t.dataset.resg)abrirResg(S.inv.find(x=>x.id===t.dataset.resg));
   if(t.dataset.desres){const l=S.lanc.find(x=>x.id===t.dataset.desres),v=l&&S.inv.find(x=>x.id===l.inv);
     if(l){if(v){v.resg=(v.resg||[]).filter(x=>x.id!==l.rg);v.fechado=false}S.lanc=S.lanc.filter(x=>x!==l);salvar();render()}}
