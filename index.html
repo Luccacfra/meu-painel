@@ -110,7 +110,7 @@ nav button{position:relative}.badge{position:absolute;top:2px;left:calc(50% + 4p
 h2{letter-spacing:-.01em}
 .kpi .w{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .kpi small{display:block;font-size:12px;margin-top:2px;font-weight:600}
-.ico{--c:var(--mut);width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px color-mix(in srgb,var(--c) 30%,transparent)}
+.ico{--c:var(--mut);width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:light-dark(color-mix(in srgb,var(--c) 17%,#fff),color-mix(in srgb,var(--c) 30%,#24201b));color:light-dark(color-mix(in srgb,var(--c) 80%,#2b2620),color-mix(in srgb,var(--c) 50%,#fff))}
 .ico svg{stroke-width:2!important}
 .it.lr{width:100%;text-align:left;background:transparent;border-radius:0;min-height:0;font-weight:400;padding:11px 14px;color:var(--ink)}
 .it.lr:active,.it.lr:hover{background:color-mix(in srgb,var(--hero) 60%,transparent)}
@@ -427,7 +427,7 @@ textarea.e-ta{min-height:72px}
 .t-x{width:42px;min-height:42px;padding:0;flex:none;display:grid;place-items:center;background:transparent;color:var(--mut)}
 .t-sadd button{width:48px;min-height:48px;padding:0;flex:none;display:grid;place-items:center}
 #btnTarefa{display:inline-flex;align-items:center;gap:6px}
-.c-ics button{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:16px}.c-ics button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;background:var(--bg)}.c-ics .ico{width:36px;height:36px;border-radius:11px}
+.c-ics button{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:16px}.c-ics button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;background:var(--bg)}.c-ics .ico{width:36px;height:36px}
 .t-rp{color:var(--teal);font-weight:600}
 /* finanças v15 */
 .f-teto{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:400;margin-top:14px;color:var(--ink)}
@@ -684,6 +684,18 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 .i2-tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:10px;font-size:14px}
 .i2-tot span{display:block;color:var(--mut);font-size:13px}.i2-tot b{font-size:17px;white-space:nowrap}.i2-tot .w{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}.i2-tot .w b{font-size:22px}
 .i2-spk{display:block;margin-top:4px}.i2-spt{display:block;font-size:12px;color:var(--mut)}
+/* visual v28: mini cartões e bancos */
+.cc-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:12px -2px 0;scrollbar-width:none}.cc-row::-webkit-scrollbar{display:none}
+.cc{--k:#3d5a6c;flex:0 0 min(62%,220px);aspect-ratio:1.586;scroll-snap-align:start;border-radius:16px;padding:12px 14px;background:var(--k);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-weight:400;min-height:0;border:0;position:relative;overflow:hidden;opacity:.62;transition:opacity .2s,transform .2s}
+.cc::after{content:"";position:absolute;right:-30%;top:-45%;width:80%;height:120%;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.cc[aria-pressed=true]{opacity:1;transform:translateY(-2px);box-shadow:0 8px 18px color-mix(in srgb,var(--k) 35%,transparent)}
+.cc .cc-t{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}.cc .cc-t svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.8}
+.cc .cc-chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#e9cf8c,#c9a24f);position:relative}.cc .cc-chip::before{content:"";position:absolute;inset:5px 0;border-top:1px solid rgba(0,0,0,.18);border-bottom:1px solid rgba(0,0,0,.18)}
+.cc small{display:block;font-size:12px;opacity:.82}.cc b{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.cc-add{flex:0 0 min(40%,140px);aspect-ratio:auto;border:1.5px dashed var(--line);background:transparent;color:var(--mut);opacity:1;align-items:center;justify-content:center;font-weight:600}.cc-add::after{display:none}
+.mono{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k,#9a8f80);color:#fff;font-size:11px;font-weight:700;margin-right:6px;vertical-align:-4px}
+.swc{display:flex;flex-wrap:wrap;gap:8px}.swc button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--k);border:0}.swc button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cc{transition:none}}
 </style>
 </head>
 <body>
@@ -708,9 +720,14 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='27 · 23/12';
+const VERSAO='28 · 23/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
+const CORES_CC=['#3d5a6c','#7a3b2e','#4f6b4a','#5b4a7a','#8a6a2f','#2f5f5c','#9a4a63','#2c2c34','#a0522d','#1f4e79'];
+const corCC=c=>c&&c.cor||CORES_CC[Math.max(0,S.cartoes.indexOf(c))%CORES_CC.length];
+const corBanco=c=>c&&c.cor||CORES_CC[(Math.max(0,S.contas.indexOf(c))+3)%CORES_CC.length];
+const swatches=(id,sel)=>`<div class="swc" id="${id}">${CORES_CC.map(k=>`<button type="button" data-k="${k}" style="--k:${k}" aria-label="Cor" aria-pressed="${k===sel}"></button>`).join('')}</div>`;
+const ligaSw=(id,fn)=>{const w=document.getElementById(id);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)})};
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
 const PADRAO={
   lanc:[],inv:[],
@@ -1217,7 +1234,7 @@ function telaFin(){
     const fats=S.cartoes.map(c=>faturas(c.id).find(f=>!S.pagas[f.key])).filter(Boolean);
     const rv=S.reserva.modo==='fixo'&&S.reserva.alvo>0?reservaInfo():null,avR=rv&&!rv.ok;
     if(pix.length||fats.length||avR)avisos=`<h2>Pra ficar de olho</h2><div class="list av">${pix.map(f=>{const v=diaNoMes(k,f.dia);return `<div class="it">${ico(icoNome(f.cat),v<h?'var(--claret)':corCat(f.cat))}<div class="grow"><div class="t1">${esc(f.nome)}</div><div class="t2">${v<h?'<span class="out">venceu dia '+f.dia+'</span>':v===h?'vence hoje':'vence dia '+f.dia} · Pix</div></div><span class="v">${brl(f.valor)}</span><button data-pfx="${f.id}">Paguei</button></div>`}).join('')}
-      ${fats.map(fat=>`<div class="it">${ico('card',fat.venc<h?'var(--claret)':'var(--mut)')}<div class="grow"><div class="t1">Fatura ${esc(cartaoDe(fat.cc).nome)}</div><div class="t2">${maiusc(nomeK(fat.k))} · ${fat.venc<h?'<span class="out">venceu '+fmtData(fat.venc)+'</span>':'vence '+fmtData(fat.venc)}</div></div><span class="v">${brl(fat.v)}</span><button data-card="${esc(fat.cc)}">Ver</button></div>`).join('')}${avR?`<div class="it">${ico('heart','var(--teal)')}<div class="grow"><div class="t1">Reserva de emergência</div><div class="t2">faltam ${brl(rv.falta)} · ${Math.round(rv.pc)}% de ${brl(rv.meta)}</div></div><button data-goinv="1">Ver</button></div>`:''}</div>`;
+      ${fats.map(fat=>`<div class="it">${ico('card',fat.venc<h?'var(--claret)':corCC(cartaoDe(fat.cc)))}<div class="grow"><div class="t1">Fatura ${esc(cartaoDe(fat.cc).nome)}</div><div class="t2">${maiusc(nomeK(fat.k))} · ${fat.venc<h?'<span class="out">venceu '+fmtData(fat.venc)+'</span>':'vence '+fmtData(fat.venc)}</div></div><span class="v">${brl(fat.v)}</span><button data-card="${esc(fat.cc)}">Ver</button></div>`).join('')}${avR?`<div class="it">${ico('heart','var(--teal)')}<div class="grow"><div class="t1">Reserva de emergência</div><div class="t2">faltam ${brl(rv.falta)} · ${Math.round(rv.pc)}% de ${brl(rv.meta)}</div></div><button data-goinv="1">Ver</button></div>`:''}</div>`;
   }
 
   const subnav=`<div class="seg" style="margin-top:12px">${[['res','Resumo'],['cartao','Cartão'],['fixas','Fixas']].map(([a,n])=>`<button type="button" data-sub="${a}" aria-pressed="${sub===a}">${n}</button>`).join('')}</div>`;
@@ -1227,7 +1244,7 @@ function telaFin(){
   ${cab('Finanças')}${subnav}
   <div class="hero${S.ocultar?' priv':''}"><div class="hh"><p>Saldo total nas carteiras</p><button class="olho" id="olho" aria-pressed="${!!S.ocultar}" aria-label="${S.ocultar?'Mostrar':'Ocultar'} valores"><svg viewBox="0 0 24 24">${IC[S.ocultar?'olhoX':'olho']}</svg></button></div>
     <div class="big sens">${brl(saldoContas()+saldoCarteira('VA')+saldoCarteira('VT'))}</div>
-    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
+    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span><i class="mono" style="--k:${corBanco(c)}" aria-hidden="true">${esc((c.nome.trim()[0]||'?').toUpperCase())}</i>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   ${kpi}
@@ -1445,7 +1462,7 @@ function telaCartao(){
   const parc=Object.values(grupos).map(ls=>{ls.sort((a,b)=>a.data.localeCompare(b.data));const n=+ls[0].parc.split('/')[1],abe=ls.filter(aberta);return{l:ls[0],n,pagas:n-abe.length,falta:soma(abe),vp:ls[ls.length-1].valor}}).filter(x=>x.falta>0);
   const totTodos=S.lanc.filter(l=>l.cart==='Cartão'&&l.tipo==='out'&&aberta(l)).reduce((s,l)=>s+l.valor,0);
   return `<p class="mut" style="margin-top:14px">Aqui ficam só as compras no <b>crédito</b>. Débito, Pix e débito automático saem direto da conta e aparecem no Resumo.</p>
-  <div class="chips" style="margin-top:12px">${S.cartoes.map(x=>`<button type="button" data-card="${esc(x.id)}" aria-pressed="${x.id===c.id}">${esc(x.nome)}</button>`).join('')}<button type="button" id="novoCartao">+ Cartão</button></div>
+  <div class="cc-row">${S.cartoes.map(x=>{const fa=faturas(x.id).find(f=>!S.pagas[f.key]);return `<button type="button" class="cc" style="--k:${corCC(x)}" data-card="${esc(x.id)}" aria-pressed="${x.id===c.id}"><span class="cc-t"><span>${esc(x.nome)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17"/></svg></span><span class="cc-chip" aria-hidden="true"></span><span><small>${fa?'Fatura · vence '+fmtData(fa.venc).replace(/ de \d{4}$/,''):x.vence?'Vence dia '+x.vence:'Sem fatura aberta'}</small><b class="sens">${brl(fa?fa.v:0)}</b></span></button>`}).join('')}<button type="button" class="cc cc-add" id="novoCartao">+ Cartão</button></div>
   ${!c.fecha?`<div class="inv" style="margin-top:14px"><b>Falta configurar o ${esc(c.nome)}</b><p class="mut">Coloque o dia de fechamento e o de vencimento. Estão no app do banco, na fatura.</p><button class="pri" data-ecard="${esc(c.id)}" style="margin-top:10px">Configurar</button></div>`:''}
   ${atual?`<div class="hero" style="margin-top:14px"><p>${esc(c.nome)} · fatura de ${nomeK(atual.k)} · vence ${fmtData(atual.venc)}${atual.venc<h?' · <span class="out">vencida</span>':''}</p><div class="big">${brl(atual.v)}</div>
     <div class="list">${itens(atual.key).map(l=>`<div class="it">${ico(icoNome(l.cat),corCat(l.cat))}<div class="grow"><div class="t1">${esc(l.desc||l.cat)}</div><div class="t2">${fmtData(l.data)}${l.parc?' · parcela '+esc(l.parc):''}</div></div><span class="v">${brl(l.valor)}</span></div>`).join('')}</div>
@@ -4042,14 +4059,16 @@ function abrirCartao(c){
    <label for="qn">Nome</label><input id="qn" required value="${esc(c.nome)}" placeholder="Mercado Pago, Inter…">
    <div class="two"><div><label for="qf">Dia do fechamento</label><input id="qf" type="number" min="1" max="31" value="${c.fecha||''}" placeholder="ex.: 3"></div>
    <div><label for="qv">Dia do vencimento</label><input id="qv" type="number" min="1" max="31" value="${c.vence||''}" placeholder="ex.: 10"></div></div>
-   <p class="note">Só o nome e as datas. Nenhum dado do cartão fica salvo. Compras depois do fechamento vão para a fatura seguinte.</p>
+   <label>Cor do cartão</label>${swatches('qcor',ed?corCC(c):CORES_CC[S.cartoes.length%CORES_CC.length])}
+   <p class="note">Só o nome, as datas e a cor. Nenhum dado do cartão fica salvo. Compras depois do fechamento vão para a fatura seguinte.</p>
    ${usado?'<p class="note">Este cartão tem compras lançadas, então não pode ser excluído.</p>':''}
    <div class="row" style="margin-top:18px">${ed&&!usado&&S.cartoes.length>1?'<button type="button" class="ghost" id="qdel">Excluir</button>':''}<span style="flex:1"></span><button type="button" class="ghost" id="qx">Cancelar</button><button class="pri">Salvar</button></div>`;
   $('#qx').onclick=()=>dlg.close();
+  let cor=ed?corCC(c):CORES_CC[S.cartoes.length%CORES_CC.length];ligaSw('qcor',k=>cor=k);
   if($('#qdel')){let arm=false;$('#qdel').onclick=e=>{if(!arm){arm=true;e.target.textContent='Toque de novo para excluir';return}S.cartoes=S.cartoes.filter(x=>x.id!==c.id);salvar();dlg.close();render()}}
   frm.onsubmit=e=>{e.preventDefault();const nome=$('#qn').value.trim();if(!nome)return;
     const fecha=Math.min(31,+$('#qf').value||0),vence=Math.min(31,+$('#qv').value||0);
-    if(ed)Object.assign(c,{nome,fecha,vence});else{const id=uid();S.cartoes.push({id,nome,fecha,vence});cardSel=id}
+    if(ed)Object.assign(c,{nome,fecha,vence,cor});else{const id=uid();S.cartoes.push({id,nome,fecha,vence,cor});cardSel=id}
     salvar();dlg.close();render()};
   dlg.showModal();
 }
@@ -4059,13 +4078,15 @@ function abrirBanco(ct){
   frm.innerHTML=`<h2 style="margin-top:0">${ed?'Editar':'Novo'} banco</h2>
    <label for="bn">Nome</label><input id="bn" required value="${esc(ct.nome)}" placeholder="Santander, Nubank…">
    <label for="bp">Quanto o saldo parado rende (% do CDI)</label><input id="bp" inputmode="decimal" value="${ct.pct?String(ct.pct).replace('.',','):''}" placeholder="0 = não rende">
+   <label>Cor do banco</label>${swatches('bcor',ed?corBanco(ct):CORES_CC[(S.contas.length+3)%CORES_CC.length])}
    ${usada?'<p class="note">Esta conta tem lançamentos, então não pode ser excluída. Dá pra renomear.</p>':''}
    <div class="row" style="margin-top:18px">${ed&&!usada&&S.contas.length>1?'<button type="button" class="ghost" id="bdel">Excluir</button>':''}<span style="flex:1"></span><button type="button" class="ghost" id="bx">Cancelar</button><button class="pri">Salvar</button></div>`;
   $('#bx').onclick=()=>dlg.close();
+  let cor=ed?corBanco(ct):CORES_CC[(S.contas.length+3)%CORES_CC.length];ligaSw('bcor',k=>cor=k);
   if($('#bdel')){let arm=false;$('#bdel').onclick=e=>{if(!arm){arm=true;e.target.textContent='Toque de novo para excluir';return}S.contas=S.contas.filter(x=>x.id!==ct.id);delete S.saldoIni[ct.id];salvar();dlg.close();render()}}
   frm.onsubmit=e=>{e.preventDefault();const nome=$('#bn').value.trim();if(!nome)return;
     const pct=Math.max(0,parseFloat($('#bp').value.replace(',','.'))||0);
-    if(ed){ct.nome=nome;ct.pct=pct}else S.contas.push({id:uid(),nome,pct});
+    if(ed){ct.nome=nome;ct.pct=pct;ct.cor=cor}else S.contas.push({id:uid(),nome,pct,cor});
     salvar();dlg.close();render()};
   dlg.showModal();
 }
