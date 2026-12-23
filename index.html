@@ -686,15 +686,16 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 .i2-spk{display:block;margin-top:4px}.i2-spt{display:block;font-size:12px;color:var(--mut)}
 /* visual v28: mini cartões e bancos */
 .cc-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:12px -2px 0;scrollbar-width:none}.cc-row::-webkit-scrollbar{display:none}
-.cc{--k:#3d5a6c;flex:0 0 min(62%,220px);aspect-ratio:1.586;scroll-snap-align:start;border-radius:16px;padding:12px 14px;background:var(--k);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-weight:400;min-height:0;border:0;position:relative;overflow:hidden;opacity:.62;transition:opacity .2s,transform .2s}
+.cc{--k:#3d5a6c;--kt:#fff;flex:0 0 min(62%,220px);aspect-ratio:1.586;scroll-snap-align:start;border-radius:16px;padding:12px 14px;background:var(--k);color:var(--kt);text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-weight:400;min-height:0;border:0;position:relative;overflow:hidden;opacity:.62;transition:opacity .2s,transform .2s}
 .cc::after{content:"";position:absolute;right:-30%;top:-45%;width:80%;height:120%;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
 .cc[aria-pressed=true]{opacity:1;transform:translateY(-2px);box-shadow:0 8px 18px color-mix(in srgb,var(--k) 35%,transparent)}
 .cc .cc-t{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}.cc .cc-t svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.8}
 .cc .cc-chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#e9cf8c,#c9a24f);position:relative}.cc .cc-chip::before{content:"";position:absolute;inset:5px 0;border-top:1px solid rgba(0,0,0,.18);border-bottom:1px solid rgba(0,0,0,.18)}
 .cc small{display:block;font-size:12px;opacity:.82}.cc b{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .cc-add{flex:0 0 min(40%,140px);aspect-ratio:auto;border:1.5px dashed var(--line);background:transparent;color:var(--mut);opacity:1;align-items:center;justify-content:center;font-weight:600}.cc-add::after{display:none}
-.mono{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k,#9a8f80);color:#fff;font-size:11px;font-weight:700;margin-right:6px;vertical-align:-4px}
-.swc{display:flex;flex-wrap:wrap;gap:8px}.swc button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--k);border:0}.swc button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.mono{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k,#9a8f80);color:var(--kt,#fff);font-size:11px;font-weight:700;margin-right:6px;vertical-align:-4px}
+.swc{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:10px;justify-items:center}.swc button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--k);border:0}.swc button[aria-pressed=true],.swc-mais.on{outline:3px solid var(--ink);outline-offset:2px}
+.swc-mais{position:relative;width:34px;height:34px;border-radius:50%;background:var(--k);border:1.5px dashed var(--mut);display:grid;place-items:center;color:var(--mut);font-weight:700;margin:0;cursor:pointer}.swc-mais.on{border:0;color:transparent}.swc-mais input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cc{transition:none}}
 </style>
 </head>
@@ -720,14 +721,26 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='28 · 23/12';
+const VERSAO='29 · 23/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
-const CORES_CC=['#3d5a6c','#7a3b2e','#4f6b4a','#5b4a7a','#8a6a2f','#2f5f5c','#9a4a63','#2c2c34','#a0522d','#1f4e79'];
-const corCC=c=>c&&c.cor||CORES_CC[Math.max(0,S.cartoes.indexOf(c))%CORES_CC.length];
-const corBanco=c=>c&&c.cor||CORES_CC[(Math.max(0,S.contas.indexOf(c))+3)%CORES_CC.length];
-const swatches=(id,sel)=>`<div class="swc" id="${id}">${CORES_CC.map(k=>`<button type="button" data-k="${k}" style="--k:${k}" aria-label="Cor" aria-pressed="${k===sel}"></button>`).join('')}</div>`;
-const ligaSw=(id,fn)=>{const w=document.getElementById(id);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)})};
+// cores vivas (primeira linha) e cores sóbrias (segunda)
+const CORES_CC=['#ff7a00','#ec7000','#ec0000','#cc092f','#e5007e','#820ad1','#5b3fd6','#003399','#009ee3','#00b4d8','#11c76f','#008f5a','#f9c400','#2c2c34',
+  '#3d5a6c','#7a3b2e','#4f6b4a','#5b4a7a','#8a6a2f','#2f5f5c','#9a4a63','#a0522d','#1f4e79','#9a8f80'];
+const NOMES_CC={'#ff7a00':'Laranja','#ec7000':'Laranja queimado','#ec0000':'Vermelho','#cc092f':'Vermelho escuro','#e5007e':'Rosa','#820ad1':'Roxo','#5b3fd6':'Violeta','#003399':'Azul escuro','#009ee3':'Azul claro','#00b4d8':'Ciano','#11c76f':'Verde','#008f5a':'Verde escuro','#f9c400':'Amarelo','#2c2c34':'Preto'};
+// cor sugerida pelo nome do banco, quando você ainda não escolheu uma
+const COR_NOME=[[/inter\b/i,'#ff7a00'],[/mercado ?pago|\bmp\b/i,'#009ee3'],[/nu ?bank|\bnu\b/i,'#820ad1'],[/ita[uú]/i,'#ec7000'],[/santander/i,'#ec0000'],[/bradesco|next/i,'#cc092f'],[/\bc6\b/i,'#2c2c34'],[/picpay/i,'#11c76f'],[/caixa/i,'#003399'],[/\bbb\b|banco do brasil/i,'#f9c400'],[/\bxp\b|rico|clear/i,'#2c2c34'],[/btg/i,'#1f4e79'],[/neon/i,'#00b4d8'],[/sicoob|sicredi|stone/i,'#008f5a'],[/will|pan\b/i,'#f9c400']];
+const corNome=n=>{for(const [re,k] of COR_NOME)if(re.test(n||''))return k;return null};
+const corCC=c=>c&&(c.cor||corNome(c.nome))||CORES_CC[14+Math.max(0,S.cartoes.indexOf(c))%10];
+const corBanco=c=>c&&(c.cor||corNome(c.nome))||CORES_CC[14+(Math.max(0,S.contas.indexOf(c))+3)%10];
+// texto escuro em cores claras (amarelo, ciano…)
+const txtCor=k=>{const h=(k||'').replace('#','');if(h.length<6)return '#fff';const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.42?'#1d1a16':'#fff'};
+const swatches=(id,sel)=>`<div class="swc" id="${id}">${CORES_CC.map(k=>`<button type="button" data-k="${k}" style="--k:${k}" aria-label="${NOMES_CC[k]||'Cor sóbria'}" aria-pressed="${k===sel}"></button>`).join('')}<label class="swc-mais" style="--k:${CORES_CC.includes(sel)?'transparent':sel}" title="Outra cor"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(sel)?sel:'#ff7a00'}" aria-label="Escolher outra cor"><span>+</span></label></div>`;
+const ligaSw=(id,fn)=>{const w=document.getElementById(id),lb=w.querySelector('.swc-mais'),inp=lb.querySelector('input');
+  const marca=b=>{w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));lb.classList.toggle('on',!b)};
+  w.querySelectorAll('button').forEach(b=>b.onclick=()=>{marca(b);fn(b.dataset.k)});
+  inp.oninput=()=>{marca(null);lb.style.setProperty('--k',inp.value);fn(inp.value)};
+  if(lb.style.getPropertyValue('--k')!=='transparent')lb.classList.add('on')};
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
 const PADRAO={
   lanc:[],inv:[],
@@ -1244,7 +1257,7 @@ function telaFin(){
   ${cab('Finanças')}${subnav}
   <div class="hero${S.ocultar?' priv':''}"><div class="hh"><p>Saldo total nas carteiras</p><button class="olho" id="olho" aria-pressed="${!!S.ocultar}" aria-label="${S.ocultar?'Mostrar':'Ocultar'} valores"><svg viewBox="0 0 24 24">${IC[S.ocultar?'olhoX':'olho']}</svg></button></div>
     <div class="big sens">${brl(saldoContas()+saldoCarteira('VA')+saldoCarteira('VT'))}</div>
-    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span><i class="mono" style="--k:${corBanco(c)}" aria-hidden="true">${esc((c.nome.trim()[0]||'?').toUpperCase())}</i>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
+    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span><i class="mono" style="--k:${corBanco(c)};--kt:${txtCor(corBanco(c))}" aria-hidden="true">${esc((c.nome.trim()[0]||'?').toUpperCase())}</i>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   ${kpi}
@@ -1462,7 +1475,7 @@ function telaCartao(){
   const parc=Object.values(grupos).map(ls=>{ls.sort((a,b)=>a.data.localeCompare(b.data));const n=+ls[0].parc.split('/')[1],abe=ls.filter(aberta);return{l:ls[0],n,pagas:n-abe.length,falta:soma(abe),vp:ls[ls.length-1].valor}}).filter(x=>x.falta>0);
   const totTodos=S.lanc.filter(l=>l.cart==='Cartão'&&l.tipo==='out'&&aberta(l)).reduce((s,l)=>s+l.valor,0);
   return `<p class="mut" style="margin-top:14px">Aqui ficam só as compras no <b>crédito</b>. Débito, Pix e débito automático saem direto da conta e aparecem no Resumo.</p>
-  <div class="cc-row">${S.cartoes.map(x=>{const fa=faturas(x.id).find(f=>!S.pagas[f.key]);return `<button type="button" class="cc" style="--k:${corCC(x)}" data-card="${esc(x.id)}" aria-pressed="${x.id===c.id}"><span class="cc-t"><span>${esc(x.nome)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17"/></svg></span><span class="cc-chip" aria-hidden="true"></span><span><small>${fa?'Fatura · vence '+fmtData(fa.venc).replace(/ de \d{4}$/,''):x.vence?'Vence dia '+x.vence:'Sem fatura aberta'}</small><b class="sens">${brl(fa?fa.v:0)}</b></span></button>`}).join('')}<button type="button" class="cc cc-add" id="novoCartao">+ Cartão</button></div>
+  <div class="cc-row">${S.cartoes.map(x=>{const fa=faturas(x.id).find(f=>!S.pagas[f.key]);return `<button type="button" class="cc" style="--k:${corCC(x)};--kt:${txtCor(corCC(x))}" data-card="${esc(x.id)}" aria-pressed="${x.id===c.id}"><span class="cc-t"><span>${esc(x.nome)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17"/></svg></span><span class="cc-chip" aria-hidden="true"></span><span><small>${fa?'Fatura · vence '+fmtData(fa.venc).replace(/ de \d{4}$/,''):x.vence?'Vence dia '+x.vence:'Sem fatura aberta'}</small><b class="sens">${brl(fa?fa.v:0)}</b></span></button>`}).join('')}<button type="button" class="cc cc-add" id="novoCartao">+ Cartão</button></div>
   ${!c.fecha?`<div class="inv" style="margin-top:14px"><b>Falta configurar o ${esc(c.nome)}</b><p class="mut">Coloque o dia de fechamento e o de vencimento. Estão no app do banco, na fatura.</p><button class="pri" data-ecard="${esc(c.id)}" style="margin-top:10px">Configurar</button></div>`:''}
   ${atual?`<div class="hero" style="margin-top:14px"><p>${esc(c.nome)} · fatura de ${nomeK(atual.k)} · vence ${fmtData(atual.venc)}${atual.venc<h?' · <span class="out">vencida</span>':''}</p><div class="big">${brl(atual.v)}</div>
     <div class="list">${itens(atual.key).map(l=>`<div class="it">${ico(icoNome(l.cat),corCat(l.cat))}<div class="grow"><div class="t1">${esc(l.desc||l.cat)}</div><div class="t2">${fmtData(l.data)}${l.parc?' · parcela '+esc(l.parc):''}</div></div><span class="v">${brl(l.valor)}</span></div>`).join('')}</div>
@@ -4059,16 +4072,16 @@ function abrirCartao(c){
    <label for="qn">Nome</label><input id="qn" required value="${esc(c.nome)}" placeholder="Mercado Pago, Inter…">
    <div class="two"><div><label for="qf">Dia do fechamento</label><input id="qf" type="number" min="1" max="31" value="${c.fecha||''}" placeholder="ex.: 3"></div>
    <div><label for="qv">Dia do vencimento</label><input id="qv" type="number" min="1" max="31" value="${c.vence||''}" placeholder="ex.: 10"></div></div>
-   <label>Cor do cartão</label>${swatches('qcor',ed?corCC(c):CORES_CC[S.cartoes.length%CORES_CC.length])}
+   <label>Cor do cartão</label>${swatches('qcor',ed?corCC(c):'')}<p class="note">Se não escolher, o app tenta adivinhar pela cor do banco.</p>
    <p class="note">Só o nome, as datas e a cor. Nenhum dado do cartão fica salvo. Compras depois do fechamento vão para a fatura seguinte.</p>
    ${usado?'<p class="note">Este cartão tem compras lançadas, então não pode ser excluído.</p>':''}
    <div class="row" style="margin-top:18px">${ed&&!usado&&S.cartoes.length>1?'<button type="button" class="ghost" id="qdel">Excluir</button>':''}<span style="flex:1"></span><button type="button" class="ghost" id="qx">Cancelar</button><button class="pri">Salvar</button></div>`;
   $('#qx').onclick=()=>dlg.close();
-  let cor=ed?corCC(c):CORES_CC[S.cartoes.length%CORES_CC.length];ligaSw('qcor',k=>cor=k);
+  let cor=ed?corCC(c):null;ligaSw('qcor',k=>cor=k);
   if($('#qdel')){let arm=false;$('#qdel').onclick=e=>{if(!arm){arm=true;e.target.textContent='Toque de novo para excluir';return}S.cartoes=S.cartoes.filter(x=>x.id!==c.id);salvar();dlg.close();render()}}
   frm.onsubmit=e=>{e.preventDefault();const nome=$('#qn').value.trim();if(!nome)return;
     const fecha=Math.min(31,+$('#qf').value||0),vence=Math.min(31,+$('#qv').value||0);
-    if(ed)Object.assign(c,{nome,fecha,vence,cor});else{const id=uid();S.cartoes.push({id,nome,fecha,vence,cor});cardSel=id}
+    if(ed)Object.assign(c,{nome,fecha,vence,cor});else{const id=uid();S.cartoes.push({id,nome,fecha,vence,...(cor?{cor}:{})});cardSel=id}
     salvar();dlg.close();render()};
   dlg.showModal();
 }
@@ -4078,15 +4091,15 @@ function abrirBanco(ct){
   frm.innerHTML=`<h2 style="margin-top:0">${ed?'Editar':'Novo'} banco</h2>
    <label for="bn">Nome</label><input id="bn" required value="${esc(ct.nome)}" placeholder="Santander, Nubank…">
    <label for="bp">Quanto o saldo parado rende (% do CDI)</label><input id="bp" inputmode="decimal" value="${ct.pct?String(ct.pct).replace('.',','):''}" placeholder="0 = não rende">
-   <label>Cor do banco</label>${swatches('bcor',ed?corBanco(ct):CORES_CC[(S.contas.length+3)%CORES_CC.length])}
+   <label>Cor do banco</label>${swatches('bcor',ed?corBanco(ct):'')}
    ${usada?'<p class="note">Esta conta tem lançamentos, então não pode ser excluída. Dá pra renomear.</p>':''}
    <div class="row" style="margin-top:18px">${ed&&!usada&&S.contas.length>1?'<button type="button" class="ghost" id="bdel">Excluir</button>':''}<span style="flex:1"></span><button type="button" class="ghost" id="bx">Cancelar</button><button class="pri">Salvar</button></div>`;
   $('#bx').onclick=()=>dlg.close();
-  let cor=ed?corBanco(ct):CORES_CC[(S.contas.length+3)%CORES_CC.length];ligaSw('bcor',k=>cor=k);
+  let cor=ed?corBanco(ct):null;ligaSw('bcor',k=>cor=k);
   if($('#bdel')){let arm=false;$('#bdel').onclick=e=>{if(!arm){arm=true;e.target.textContent='Toque de novo para excluir';return}S.contas=S.contas.filter(x=>x.id!==ct.id);delete S.saldoIni[ct.id];salvar();dlg.close();render()}}
   frm.onsubmit=e=>{e.preventDefault();const nome=$('#bn').value.trim();if(!nome)return;
     const pct=Math.max(0,parseFloat($('#bp').value.replace(',','.'))||0);
-    if(ed){ct.nome=nome;ct.pct=pct;ct.cor=cor}else S.contas.push({id:uid(),nome,pct,cor});
+    if(ed){ct.nome=nome;ct.pct=pct;ct.cor=cor}else S.contas.push({id:uid(),nome,pct,...(cor?{cor}:{})});
     salvar();dlg.close();render()};
   dlg.showModal();
 }
