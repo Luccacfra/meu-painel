@@ -708,7 +708,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='26 · 23/12';
+const VERSAO='27 · 23/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 const CORES=['#c08a3e','#b0553c','#6f8a5b','#5d7b8c','#8c6a9c','#a07a5a','#c9a227','#9a8f80','#4f6f6a','#c2607a','#3f7f9e','#7a8f3e','#b5763a','#6a5fa8'];
@@ -2097,10 +2097,11 @@ function telaInv(){
   return `${cab('Investimentos')}${subnavI}
   <div class="hero${S.ocultar?' priv':''}"><p>Total investido hoje (bruto)</p><div class="big sens">${brl(tot)}</div>
   <p style="font-size:14px;opacity:.9">CDI usado: ${String(S.cdi).replace('.',',')}% a.a. · referência ${fmtData(S.cdiData)}</p></div>
-  ${confLembretes(false)}${i2Topo()}${reserva}${metas}${i2Graf()}
+  ${confLembretes(false)}${i2Topo()}${reserva}${metas}
   <h2>Aplicações</h2>${cards||'<div class="empty"><p><b>Nenhum investimento ainda.</b></p><p class="mut">Cadastre o cofrinho, o investimento travado até fevereiro e o saldo em conta.</p></div>'}
   <button class="pri" id="novoInv" style="width:100%;margin-top:6px">+ Novo investimento</button>
-  <p class="note">Valores estimados: o banco arredonda diariamente, então pode haver diferença de centavos.</p>`;
+  <p class="note">Valores estimados: o banco arredonda diariamente, então pode haver diferença de centavos.</p>
+  ${i2Graf()}`;
 }
 
 // ===== mercado =====
