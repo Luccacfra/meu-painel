@@ -17,7 +17,7 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // assinatura: chave própria vinda dos secrets do GitHub (PAINEL_*); sem eles, a chave de debug
+    // assinatura: chave passada pelo CI (secrets ou cache) nas variáveis PAINEL_*; sem elas (build local), a de debug
     def ks = System.getenv("PAINEL_KEYSTORE")
     signingConfigs {
         painel {

@@ -23,27 +23,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
 
-      # sem chave própria nos secrets, a chave de debug fica guardada no cache para as
-      # próximas builds instalarem por cima (o cache some se ficar 7 dias sem uso)
-      - name: Chave de debug guardada
+      # Sem secrets PAINEL_*, o CI cria uma chave uma vez e a guarda no cache do Actions,
+      # para as próximas builds instalarem por cima (o cache some se ficar 7 dias sem uso).
+      - name: Chave guardada no cache
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: painel-debug-keystore-v1
+          path: ~/painel-chave
+          key: painel-chave-v1
 
-      - name: Chave própria (secrets)
+      - name: Chave de assinatura
         env:
           KS_B64: ${{ secrets.PAINEL_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.PAINEL_KEYSTORE_PASSWORD }}
@@ -52,16 +52,21 @@ jobs:
         run: |
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/painel.jks"
-            {
-              echo "PAINEL_KEYSTORE=$RUNNER_TEMP/painel.jks"
-              echo "PAINEL_KEYSTORE_PASSWORD=$KS_PASS"
-              echo "PAINEL_KEY_ALIAS=$KEY_ALIAS"
-              echo "PAINEL_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}"
-            } >> "$GITHUB_ENV"
-            echo "Assinando com a chave própria."
+            KS="$RUNNER_TEMP/painel.jks"; P="$KS_PASS"; AL="$KEY_ALIAS"; KP="${KEY_PASS:-$KS_PASS}"
+            echo "Assinando com a chave dos secrets."
           else
-            echo "::warning::Sem secrets PAINEL_*: assinando com a chave de debug."
+            D="$HOME/painel-chave"; mkdir -p "$D"
+            if [ ! -f "$D/painel.jks" ]; then
+              openssl rand -hex 16 > "$D/senha"
+              keytool -genkeypair -keystore "$D/painel.jks" -storetype PKCS12 -alias painel -keyalg RSA -keysize 2048 \
+                -validity 10000 -storepass "$(cat "$D/senha")" -keypass "$(cat "$D/senha")" -dname "CN=Meu painel, C=BR"
+              echo "::warning::Chave nova criada no cache do CI: instale este APK do zero (não por cima de um assinado com outra chave)."
+            fi
+            KS="$D/painel.jks"; P="$(cat "$D/senha")"; AL=painel; KP="$P"
+            echo "::warning::Sem secrets PAINEL_*: assinando com a chave guardada no cache do CI."
           fi
+          echo "::add-mask::$P"
+          { echo "PAINEL_KEYSTORE=$KS"; echo "PAINEL_KEYSTORE_PASSWORD=$P"; echo "PAINEL_KEY_ALIAS=$AL"; echo "PAINEL_KEY_PASSWORD=$KP"; } >> "$GITHUB_ENV"
 
       - run: npm ci
       - run: npx cap sync android
@@ -80,7 +85,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging "$APK" | head -5
           "$BT/aapt2" dump permissions "$APK"
-          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E 'receiver|appwidget|A: android:name' | grep -iE 'widget|receiver|Publisher|Restore|Dismiss' || true
+          echo "receivers:"; "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -A3 'E: receiver' | grep -oE 'name\([^)]*\)="[^"]*"' | grep -E '\.(PainelWidget|[A-Za-z]+Receiver|[A-Za-z]+Publisher)"' || true
           "$BT/apksigner" verify --print-certs "$APK" | grep -E 'DN|SHA-256'
           cp "$APK" "$GITHUB_WORKSPACE/meu-painel.apk"
 
