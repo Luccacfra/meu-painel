@@ -693,6 +693,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 .cc .cc-chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#e9cf8c,#c9a24f);position:relative}.cc .cc-chip::before{content:"";position:absolute;inset:5px 0;border-top:1px solid rgba(0,0,0,.18);border-bottom:1px solid rgba(0,0,0,.18)}
 .cc small{display:block;font-size:12px;opacity:.82}.cc b{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .cc-add{flex:0 0 min(40%,140px);aspect-ratio:auto;border:1.5px dashed var(--line);background:transparent;color:var(--mut);opacity:1;align-items:center;justify-content:center;font-weight:600}.cc-add::after{display:none}
+.wal button{position:relative;overflow:hidden}.wal .tira{position:absolute;left:12px;right:12px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--k)}
 .mono{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k,#9a8f80);color:var(--kt,#fff);font-size:11px;font-weight:700;margin-right:6px;vertical-align:-4px}
 .swc{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:10px;justify-items:center}.swc button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--k);border:0}.swc button[aria-pressed=true],.swc-mais.on{outline:3px solid var(--ink);outline-offset:2px}
 .swc-mais{position:relative;width:34px;height:34px;border-radius:50%;background:var(--k);border:1.5px dashed var(--mut);display:grid;place-items:center;color:var(--mut);font-weight:700;margin:0;cursor:pointer}.swc-mais.on{border:0;color:transparent}.swc-mais input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -721,7 +722,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='29 · 23/12';
+const VERSAO='30 · 24/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 // cores vivas (primeira linha) e cores sóbrias (segunda)
@@ -1257,7 +1258,7 @@ function telaFin(){
   ${cab('Finanças')}${subnav}
   <div class="hero${S.ocultar?' priv':''}"><div class="hh"><p>Saldo total nas carteiras</p><button class="olho" id="olho" aria-pressed="${!!S.ocultar}" aria-label="${S.ocultar?'Mostrar':'Ocultar'} valores"><svg viewBox="0 0 24 24">${IC[S.ocultar?'olhoX':'olho']}</svg></button></div>
     <div class="big sens">${brl(saldoContas()+saldoCarteira('VA')+saldoCarteira('VT'))}</div>
-    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><span><i class="mono" style="--k:${corBanco(c)};--kt:${txtCor(corBanco(c))}" aria-hidden="true">${esc((c.nome.trim()[0]||'?').toUpperCase())}</i>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
+    ${!S.iniDef?'<p class="mut" style="margin-bottom:10px">Comece dizendo quanto você tem hoje em cada carteira.</p>':''}<div class="wal">${S.contas.map(c=>{const rd=rendConta(c.id);return `<button data-conf="${esc(c.id)}" aria-label="Conferir saldo de ${esc(c.nome)}"><i class="tira" style="--k:${corBanco(c)}" aria-hidden="true"></i><span>${esc(c.nome)}</span><b class="sens">${brl(saldoCarteira(c.id))}</b>${c.pct>0?`<small>${c.pct}% CDI${rd>=0.01?' · <span class="sens">+'+brl(rd)+'</span>':''}</small>`:''}</button>`}).join('')}${usaCart('VA')?`<div><span>Alimentação</span><b class="sens">${brl(saldoCarteira('VA'))}</b></div>`:''}${usaCart('VT')?`<div><span>Transporte</span><b class="sens">${brl(saldoCarteira('VT'))}</b></div>`:''}</div>${!S.iniDef?'<button class="ini" id="defIni">Informar quanto tenho hoje</button>':`<div class="row" style="margin-top:12px"><button class="ghost mini" id="transf" style="flex:1;justify-content:center;background:var(--card)"><svg viewBox="0 0 24 24">${IC.swap}</svg>Transferir entre contas</button></div><p class="note">Toque numa conta para conferir o saldo com o banco.</p>`}
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   ${kpi}
@@ -1504,7 +1505,8 @@ function telaFixas(k){
   ${S.fixos.length||S.rendas.length?`<div class="kpi"><div><span class="mut">Entra por mês</span><b class="in">${brl(totR)}</b>${totR?'':'<small class="mut">cadastre o salário abaixo</small>'}</div><div><span class="mut">Sai por mês</span><b class="out">${brl(tot)}</b><small class="mut">${S.fixos.filter(f=>f.ativo).length} contas ativas</small></div>${totR?`<div class="w"><span class="mut">Sobra depois das fixas</span><b>${brl(totR-tot)}</b></div>`:''}</div>`:''}
   ${rendas}
   ${S.fixos.length?blocos:'<h2>Contas fixas</h2><div class="empty"><p><b>Nenhuma conta fixa ainda.</b></p><p class="mut">Ex.: Spotify no débito automático, inglês no Pix, academia no cartão.</p></div>'}
-  <button class="pri" id="novoFx" style="width:100%;margin-top:16px">+ Conta fixa</button>`;
+  <button class="pri" id="novoFx" style="width:100%;margin-top:16px">+ Conta fixa</button>
+  <button class="ghost" id="agFin" style="width:100%;margin-top:10px">Avisos na agenda do celular</button>`;
 }
 
 // metas: progresso = valor bruto de hoje dos investimentos ligados
@@ -3094,11 +3096,48 @@ function ics(t){
     'BEGIN:VEVENT','UID:'+(e.rec?e.rec.id:t.id)+'@meu-painel','DTSTAMP:'+agora,...quando,'SUMMARY:'+icsEsc(e.tit),
     ...(e.det?['DESCRIPTION:'+icsEsc(e.det)]:[]),...(e.rr?['RRULE:'+e.rr]:[]),
     ...(fer.length?[e.hora?'EXDATE;TZID='+TZ+':'+fer.map(f=>cdt(f,e.hora)).join(','):'EXDATE;VALUE=DATE:'+fer.map(f=>cdt(f)).join(',')]:[]),
-    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.tit),'TRIGGER:'+(e.hora?'-PT10M':'PT'+Math.floor(aviso/60)+'H'+aviso%60+'M'),'END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.tit),'TRIGGER:'+(e.hora?'-PT30M':'PT'+Math.floor(aviso/60)+'H'+aviso%60+'M'),'END:VALARM',
     'END:VEVENT','END:VCALENDAR'];
   return L.map(dobra).join('\r\n')+'\r\n';
 }
 const folgaFDS=s=>{const w=dt(s).getDay();return w===0||w===6};
+// contas fixas e faturas → um arquivo .ics com eventos mensais e aviso
+function icsFin(o){
+  const agora=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),h=hoje(),ev=[];
+  const mes=dia=>{const x=dt(h);x.setDate(1);const ult=m=>new Date(m.getFullYear(),m.getMonth()+1,0).getDate();x.setDate(Math.min(dia,ult(x)));if(iso(x)<h){x.setDate(1);x.setMonth(x.getMonth()+1);x.setDate(Math.min(dia,ult(x)))}return iso(x)};
+  const rr=dia=>'FREQ=MONTHLY;'+(dia>28?'BYMONTHDAY='+Array.from({length:dia-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1':'BYMONTHDAY='+dia);
+  const al=t=>[...(o.antes?['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Amanhã: '+t),'TRIGGER:-PT15H','END:VALARM']:[]),
+              ...(o.nodia?['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Hoje: '+t),'TRIGGER:PT9H','END:VALARM']:[])];
+  const add=(uid,tit,dia,det)=>ev.push('BEGIN:VEVENT','UID:'+uid+'@meu-painel','DTSTAMP:'+agora,'DTSTART;VALUE=DATE:'+cdt(mes(dia)),'DTEND;VALUE=DATE:'+cdt(somaDias(mes(dia),1)),
+    'RRULE:'+rr(dia),'SUMMARY:'+icsEsc(tit),...(det?['DESCRIPTION:'+icsEsc(det)]:[]),'TRANSP:TRANSPARENT',...al(tit),'END:VEVENT');
+  for(const f of S.fixos){if(!(f.dia>0))continue;const m=modoDe(f);
+    if(m==='pix'&&o.pix)add('fx-'+f.id,'Pagar '+f.nome+(f.valor?' · '+brl(f.valor):''),f.dia,'Conta fixa no Pix ou boleto (Meu painel)');
+    if(m==='auto'&&o.auto)add('fx-'+f.id,f.nome+' sai da conta'+(f.valor?' · '+brl(f.valor):''),f.dia,'Débito automático: confira se tem saldo (Meu painel)')}
+  if(o.fat)for(const c of S.cartoes)if(c.vence>0)add('cc-'+c.id,'Vence a fatura '+c.nome,c.vence,'Pague a fatura do cartão (Meu painel)');
+  if(!ev.length)return null;
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meu painel//Financas//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Meu painel · contas',...ev,'END:VCALENDAR'].map(dobra).join('\r\n')+'\r\n';
+}
+function abrirAgendaFin(){
+  const o=Object.assign({pix:true,fat:true,auto:false,antes:true,nodia:false},S.agFin||{});
+  const n=k=>k==='pix'?S.fixos.filter(f=>modoDe(f)==='pix').length:k==='auto'?S.fixos.filter(f=>modoDe(f)==='auto').length:S.cartoes.filter(c=>c.vence>0).length;
+  const ch=(k,t)=>`<button type="button" data-o="${k}" aria-pressed="${!!o[k]}">${t}</button>`;
+  frm.innerHTML=`<h2 style="margin-top:0">Avisos na agenda</h2>
+   <p class="mut">O app monta um arquivo com as datas de vencimento, que se repetem todo mês. A agenda do celular é quem avisa.</p>
+   <label>O que mandar</label><div class="chips" id="agO">${ch('pix','Contas no Pix ou boleto ('+n('pix')+')')}${ch('fat','Faturas dos cartões ('+n('fat')+')')}${ch('auto','Débitos automáticos ('+n('auto')+')')}</div>
+   <label>Quando avisar</label><div class="chips" id="agQ">${ch('antes','1 dia antes, às 9h')}${ch('nodia','No dia, às 9h')}</div>
+   <p class="note">Depois de baixar, abra o arquivo pelo aviso de download e escolha a agenda (Samsung Agenda ou Agenda do iPhone). No app do Google Agenda no Android não dá pra importar arquivo: use calendar.google.com no navegador, em Configurações › Importar. Se mudar uma conta, baixe de novo: os eventos têm o mesmo código e a maioria das agendas atualiza em vez de duplicar.</p>
+   <p class="note" id="agE" style="color:var(--claret)"></p>
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" id="agX">Cancelar</button><button class="pri">Baixar arquivo</button></div>`;
+  frm.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{o[b.dataset.o]=!o[b.dataset.o];b.setAttribute('aria-pressed',o[b.dataset.o])});
+  $('#agX').onclick=()=>dlg.close();
+  frm.onsubmit=e=>{e.preventDefault();
+    if(!o.antes&&!o.nodia){$('#agE').textContent='Escolha quando avisar.';return}
+    const txt=icsFin(o);if(!txt){$('#agE').textContent='Nada pra mandar com essas opções.';return}
+    S.agFin=o;salvar();
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'}));a.download='meu-painel-contas.ics';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);dlg.close()};
+  dlg.showModal();
+}
 function baixarIcs(t){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(t)],{type:'text/calendar;charset=utf-8'}));
   a.download='lembrete-'+(semAc(t.titulo).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'tarefa')+'.ics';
@@ -4242,6 +4281,7 @@ $('#app').addEventListener('click',async e=>{
   if(t.id==='novoInv')abrirInv();
   if(t.id==='defIni')abrirIni();
   if(t.id==='novoFx')abrirFixo();
+  if(t.id==='agFin')abrirAgendaFin();
   if(t.dataset.subinv){subInv=t.dataset.subinv;render();scrollTo(0,0)}
   if(t.dataset.aba){const[k,v]=t.dataset.aba.split('|');S.abas={...(S.abas||{}),[k]:v==='1'};salvar();render()}
   if(t.dataset.vale){const[k,v]=t.dataset.vale.split('|');S.vales={...(S.vales||{}),[k]:v==='1'};salvar();render()}
