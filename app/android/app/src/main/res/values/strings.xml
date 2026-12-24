@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Meu painel</string>
+    <string name="title_activity_main">Meu painel</string>
+    <string name="package_name">br.lucca.meupainel</string>
+    <string name="custom_url_scheme">br.lucca.meupainel</string>
+</resources>

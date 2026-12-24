@@ -1,0 +1,105 @@
+name: APK Android
+
+on:
+  push:
+    branches: [apk]
+    paths: ['app/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # sem chave própria nos secrets, a chave de debug fica guardada no cache para as
+      # próximas builds instalarem por cima (o cache some se ficar 7 dias sem uso)
+      - name: Chave de debug guardada
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: painel-debug-keystore-v1
+
+      - name: Chave própria (secrets)
+        env:
+          KS_B64: ${{ secrets.PAINEL_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.PAINEL_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PAINEL_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.PAINEL_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/painel.jks"
+            {
+              echo "PAINEL_KEYSTORE=$RUNNER_TEMP/painel.jks"
+              echo "PAINEL_KEYSTORE_PASSWORD=$KS_PASS"
+              echo "PAINEL_KEY_ALIAS=$KEY_ALIAS"
+              echo "PAINEL_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}"
+            } >> "$GITHUB_ENV"
+            echo "Assinando com a chave própria."
+          else
+            echo "::warning::Sem secrets PAINEL_*: assinando com a chave de debug."
+          fi
+
+      - run: npm ci
+      - run: npx cap sync android
+
+      - name: Gradle assembleRelease
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Conferir o APK
+        working-directory: app/android
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | head -5
+          "$BT/aapt2" dump permissions "$APK"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E 'receiver|appwidget|A: android:name' | grep -iE 'widget|receiver|Publisher|Restore|Dismiss' || true
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E 'DN|SHA-256'
+          cp "$APK" "$GITHUB_WORKSPACE/meu-painel.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meu-painel-apk
+          path: meu-painel.apk
+
+      - name: Publicar na release apk-latest
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f apk-latest "$GITHUB_SHA"
+          git push -f origin refs/tags/apk-latest
+          NOTAS="Build ${GITHUB_RUN_NUMBER} ($(date -u +%Y-%m-%d)). Baixe meu-painel.apk no celular e instale por cima da versão anterior."
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release edit apk-latest --title "Meu painel para Android" --notes "$NOTAS"
+            gh release upload apk-latest meu-painel.apk --clobber
+          else
+            gh release create apk-latest meu-painel.apk --title "Meu painel para Android" --notes "$NOTAS" --latest
+          fi

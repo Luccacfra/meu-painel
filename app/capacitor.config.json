@@ -1,0 +1,19 @@
+{
+  "appId": "br.lucca.meupainel",
+  "appName": "Meu painel",
+  "webDir": "www",
+  "server": {
+    "url": "https://luccacfra.github.io/meu-painel/",
+    "errorPath": "erro.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#fbf9f5"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_painel",
+      "iconColor": "#8a5a2b"
+    }
+  }
+}
