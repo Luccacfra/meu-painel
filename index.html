@@ -3665,6 +3665,7 @@ function telaAj(){
   return `${cab('Ajustes')}
   <h2>Tema</h2>
   <div class="seg" id="segTema">${['auto','claro','escuro'].map(t=>`<button type="button" data-tema="${t}" aria-pressed="${S.tema===t}">${NOME_TEMA[t]}</button>`).join('')}</div>
+  ${nativoAj()}
   <h2>Som e vibração ao tocar</h2>
   <div class="seg" id="segSom">${[['off','Sem som'],['suave','Suave'],['clique','Clique']].map(([k,n])=>`<button type="button" data-som="${k}" aria-pressed="${(S.som||'off')===k}">${n}</button>`).join('')}</div>
   ${'vibrate' in navigator?`<div class="seg" style="margin-top:8px">${[['0','Sem vibrar'],['1','Vibrar de leve']].map(([k,n])=>`<button type="button" data-vib="${k}" aria-pressed="${(S.vib?'1':'0')===k}">${n}</button>`).join('')}</div>`:''}
@@ -3731,6 +3732,109 @@ function render(){
 function badge(){
   const n=pendHoje(),bd=$('#bdg');bd.hidden=!n;bd.textContent=n;
   bd.parentElement[n?'setAttribute':'removeAttribute']('aria-label','Trabalho, '+n+' pendente'+(n>1?'s':''));
+}
+
+// ===== nativo v31 =====
+// Só no app Android (Capacitor): lembretes locais, resumo para o widget e abrir a aba certa ao tocar.
+const ehNativo=()=>!!window.Capacitor?.isNativePlatform?.();
+const NF=()=>({on:true,fin:true,trab:true,est:true,...(S.notif||{})});
+const hmOk=s=>/^\d{1,2}:\d{2}$/.test(s||'');
+const emHora=(d,hm)=>{const x=dt(d),[a,b]=hm.split(':').map(Number);x.setHours(a,b,0,0);return x};
+// contas no Pix e faturas que vencem entre h e fim: {nome,v,d,tipo}
+function aVencer(h,fim){
+  const out=[];
+  for(let k=mkS(h);k<=mkS(fim);k=proxK(k)){
+    for(const f of S.fixos){if(!f.ativo||modoDe(f)!=='pix'||f.desde>k||S.fxSkip[f.id+k]||fxNoMes(f,k))continue;
+      const d=diaNoMes(k,f.dia);if(d>=h&&d<=fim)out.push({nome:f.nome,v:f.valor,d,tipo:'pix'})}
+  }
+  // faturas em aberto com valor (o dia vem do vencimento do cartão, S.cartoes[].vence)
+  for(const fa of faturas())if(!S.pagas[fa.key]&&fa.v>0.004&&fa.venc>=h&&fa.venc<=fim)out.push({nome:'Fatura '+cartaoDe(fa.cc).nome,v:fa.v,d:fa.venc,tipo:'cartao'});
+  return out.sort((a,b)=>a.d.localeCompare(b.d));
+}
+// lembretes dos próximos 60 dias (no máximo 64 por tipo e 200 no total)
+function listaLembretes(agora){
+  const N=NF(),h=hoje(),fim=somaDias(h,60),B={fin:[],trab:[],est:[]};
+  if(!N.on)return [];
+  const add=(c,at,title,body,extra)=>{if(+at>+agora+30000)B[c].push({at,title,body,extra})};
+  if(N.fin)for(const x of aVencer(h,fim)){
+    const v=x.v>0?' · '+brl(x.v):'',ex=x.tipo==='cartao'?{aba:'fin',sub:'cartao'}:{aba:'fin',sub:'res'},qual=x.tipo==='pix'?'Pix':'Cartão';
+    add('fin',emHora(somaDias(x.d,-1),'09:00'),x.nome+' vence amanhã'+v,qual+' · vence '+fmtData(x.d),ex);
+    add('fin',emHora(x.d,'09:00'),x.nome+' vence hoje'+v,qual+' · toque para ver',ex)}
+  if(N.trab&&S.abas?.trab!==false){
+    const ini=hmOk(S.expediente?.ini)?S.expediente.ini:'08:00',semHora={};
+    for(const t of S.tarefas){if(t.feita||t.esp||!t.dia||t.dia<h||t.dia>fim)continue;
+      if(hmOk(t.hora))add('trab',new Date(+emHora(t.dia,t.hora)-30*60000),t.titulo,'Às '+t.hora+' · daqui a 30 min',{aba:'trab',dia:t.dia});
+      else(semHora[t.dia]??=[]).push(t.titulo)}
+    for(const d in semHora){const l=semHora[d];
+      add('trab',emHora(d,ini),l.length===1?l[0]:l.length+' tarefas pra hoje',l.length===1?'Tarefa de hoje':l.slice(0,4).join(' · ')+(l.length>4?'…':''),{aba:'trab',dia:d})}
+  }
+  if(N.est&&S.abas?.est!==false){const rv=revisoes();
+    for(let d=h;d<=fim;d=somaDias(d,1)){const l=rv.filter(r=>d===h?r.data<=h:r.data===d);if(!l.length)continue;
+      const mats=[...new Set(l.map(r=>matDe(r.s.mat).nome))];
+      add('est',emHora(d,'08:00'),l.length===1?'1 revisão pra hoje':l.length+' revisões pra hoje',mats.slice(0,3).join(', ')+(mats.length>3?'…':''),{aba:'est'})}
+  }
+  const tudo=Object.values(B).flatMap(l=>l.sort((a,b)=>a.at-b.at).slice(0,64)).sort((a,b)=>a.at-b.at).slice(0,200);
+  return tudo.map((n,i)=>({id:i+1,title:n.title,body:n.body,largeBody:n.body,channelId:'lembretes',schedule:{at:n.at,allowWhileIdle:true},extra:n.extra}));
+}
+// resumo que o widget mostra
+function dadosWidget(){
+  cacheRend={};
+  const h=hoje(),ag=new Date(),oc=!!S.ocultar,tot=saldoContas()+saldoCarteira('VA')+saldoCarteira('VT');
+  const c=aVencer(h,somaDias(h,45))[0];
+  const ts=S.abas?.trab===false?[]:S.tarefas.filter(t=>!t.feita&&(t.esp?!!t.cobrar&&t.cobrar<=h:t.dia===h||atrasada(t,h))).sort(porHora);
+  const nr=S.abas?.est===false?0:revisoes().filter(r=>r.data<=h).length;
+  const p=[ts.length?ts.length+(ts.length===1?' tarefa':' tarefas')+' hoje':'',nr?nr+(nr===1?' revisão':' revisões'):''].filter(Boolean);
+  return {saldo:oc?'R$ ••••':brl(tot),
+    conta:c?c.nome+' · '+quando(c.d,h)+(c.v>0&&!oc?' · '+brl(c.v):''):'Nenhuma conta à vista',
+    hoje:p.length?p.join(' · '):'Nada pendente pra hoje',itens:ts.slice(0,3).map(t=>(hmOk(t.hora)?t.hora+'  ':'')+t.titulo),
+    at:pad(ag.getHours())+':'+pad(ag.getMinutes())};
+}
+// Ajustes → Notificações (só aparece no app)
+function nativoAj(){
+  if(!ehNativo())return '';
+  const N=NF();
+  return `<h2>Notificações</h2><div class="list">${[['on','Lembretes no celular'],['fin','Contas e faturas'],['trab','Tarefas do trabalho'],['est','Revisões de estudo']].map(([k,n])=>`<div class="it"><div class="grow">${n}</div><div class="seg" style="min-width:170px">${['1','0'].map(v=>`<button type="button" data-notif="${k}|${v}" aria-pressed="${!!N[k]===(v==='1')}"${k!=='on'&&!N.on?' disabled':''}>${v==='1'?'Ligado':'Desligado'}</button>`).join('')}</div></div>`).join('')}</div>
+  <p class="note">Contas e faturas: na véspera e no dia, às 9h. Tarefas: 30 min antes, ou no início do expediente se não tiverem hora. Revisões: às 8h.</p>
+  <button class="ghost" id="notifTeste" style="width:100%;margin-top:8px">Testar notificação</button><p class="note" id="notifMsg"></p>`;
+}
+if(ehNativo()){
+  const CP=window.Capacitor.Plugins,LN=CP.LocalNotifications,PR=CP.Preferences,WB=CP.WidgetBridge,AP=CP.App;
+  let tAg=0,rodando=false,deNovo=false,sigL='',sigW='';
+  const permissao=async()=>{let p=await LN.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')p=await LN.requestPermissions();return p.display==='granted'};
+  async function agendarNativo(forcar){
+    if(rodando){deNovo=true;return}rodando=true;
+    try{
+      const w=JSON.stringify(dadosWidget());
+      if(w!==sigW&&PR){await PR.set({key:'widget',value:w});sigW=w;await WB?.atualizar?.()}
+      const l=listaLembretes(new Date()),s=JSON.stringify(l);
+      if(LN&&(forcar||s!==sigL)){
+        const pend=(await LN.getPending()).notifications||[];
+        if(pend.length)await LN.cancel({notifications:pend.map(n=>({id:n.id}))});
+        if(l.length&&await permissao())await LN.schedule({notifications:l});
+        sigL=s}
+    }catch(e){console.warn('nativo',e)}
+    rodando=false;if(deNovo){deNovo=false;agendar()}
+  }
+  const agendar=()=>{clearTimeout(tAg);tAg=setTimeout(agendarNativo,1200)};
+  // salvar é const: em vez de trocá-lo, observa a gravação da chave do painel
+  const setOrig=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){setOrig.call(this,k,v);if(k===KEY&&this===localStorage)agendar()};
+  const abrirAba=x=>{if(!x?.aba||!S.onbOk)return;try{if(dlg.open)dlg.close()}catch(e){}
+    aba=x.aba;if(x.sub)sub=x.sub;if(x.dia&&x.aba==='trab')diaSel=x.dia;render();scrollTo(0,0)};
+  try{LN?.createChannel?.({id:'lembretes',name:'Lembretes',description:'Contas, faturas, tarefas e revisões',importance:4,visibility:1,vibration:true}).catch(()=>{})}catch(e){}
+  try{LN?.addListener('localNotificationActionPerformed',a=>abrirAba(a?.notification?.extra))}catch(e){}
+  try{WB?.addListener('abrirAba',abrirAba)}catch(e){}
+  const pendente=()=>WB?.abaPendente?.().then(abrirAba).catch(()=>{});
+  try{AP?.addListener('resume',()=>{agendarNativo(true);pendente()})}catch(e){}
+  setTimeout(()=>{agendarNativo(true);pendente()},800);
+  $('#app').addEventListener('click',async e=>{if(aba!=='aj')return;
+    const b=e.target.closest('[data-notif]');
+    if(b){const[k,v]=b.dataset.notif.split('|');S.notif={...NF(),[k]:v==='1'};salvar();render();return}
+    if(e.target.closest('#notifTeste')){const m=$('#notifMsg');
+      try{if(!await permissao()){m.textContent='As notificações estão bloqueadas. Libere em Configurações → Apps → Meu painel → Notificações.';return}
+        await LN.schedule({notifications:[{id:999,title:'Meu painel',body:'Assim chegam os lembretes.',channelId:'lembretes',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true},extra:{aba:'aj'}}]});
+        m.textContent='Pronto: a notificação chega em 5 segundos.'}catch(err){m.textContent='Não deu para agendar: '+(err?.message||err)}}
+  });
 }
 
 // ---------- primeiro uso ----------
