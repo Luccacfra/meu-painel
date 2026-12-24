@@ -1,68 +1,68 @@
 {
- "atualizado": "2026-12-23T17:52:03Z",
+ "atualizado": "2026-12-24T02:24:12Z",
  "indices": {
   "ibov": {
-   "pontos": 166886,
-   "var": -0.3,
-   "var12m": 4.01,
+   "pontos": 166987,
+   "var": 0.63,
+   "var12m": 4.07,
    "data": "2026-12-23"
   }
  },
  "ativos": {
   "BOVA11": {
    "nome": "ETF Ibovespa",
-   "preco": 164.5,
-   "var": 0.82,
-   "var12m": 4.49,
+   "preco": 164.69,
+   "var": 0.94,
+   "var12m": 4.61,
    "data": "2026-12-23"
   },
   "IVVB11": {
    "nome": "ETF S&P 500 (EUA)",
-   "preco": 468.1,
-   "var": 0.04,
-   "var12m": 8.99,
+   "preco": 470.5,
+   "var": 0.55,
+   "var12m": 9.55,
    "data": "2026-12-23"
   },
   "SMAL11": {
    "nome": "ETF Small Caps",
-   "preco": 99.54,
-   "var": 0.72,
-   "var12m": -10.81,
+   "preco": 98.77,
+   "var": -0.06,
+   "var12m": -11.5,
    "data": "2026-12-23"
   },
   "HASH11": {
    "nome": "ETF Criptomoedas",
-   "preco": 34.82,
-   "var": -1.08,
-   "var12m": -46.99,
+   "preco": 35.0,
+   "var": -0.57,
+   "var12m": -46.71,
    "data": "2026-12-23"
   },
   "MXRF11": {
    "nome": "FII Maxi Renda",
-   "preco": 8.79,
-   "var": 1.97,
-   "var12m": -7.76,
+   "preco": 8.8,
+   "var": 2.09,
+   "var12m": -7.66,
    "data": "2026-12-23"
   },
   "KNRI11": {
    "nome": "FII Kinea Renda",
-   "preco": 157.63,
-   "var": 1.57,
-   "var12m": 0.99,
+   "preco": 157.96,
+   "var": 1.78,
+   "var12m": 1.2,
    "data": "2026-12-23"
   },
   "HGLG11": {
    "nome": "FII CSHG Logística",
-   "preco": 148.39,
-   "var": 1.01,
-   "var12m": -6.38,
+   "preco": 148.72,
+   "var": 1.23,
+   "var12m": -6.17,
    "data": "2026-12-23"
   },
   "PETR4": {
    "nome": "Petrobras PN",
-   "preco": 41.03,
-   "var": 0.56,
-   "var12m": 35.37,
+   "preco": 41.04,
+   "var": 0.59,
+   "var12m": 35.4,
    "data": "2026-12-23"
   },
   "VALE3": {
@@ -74,9 +74,9 @@
   },
   "ITUB4": {
    "nome": "Itaú Unibanco PN",
-   "preco": 39.14,
-   "var": 0.72,
-   "var12m": 0.13,
+   "preco": 39.23,
+   "var": 0.95,
+   "var12m": 0.36,
    "data": "2026-12-23"
   }
  },
@@ -87,7 +87,7 @@
  },
  "selic": {
   "meta": 13.75,
-  "data": "2026-12-23"
+  "data": "2026-12-24"
  },
  "ipca": {
   "m12": 4.82,
