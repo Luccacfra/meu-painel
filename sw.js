@@ -1,5 +1,5 @@
 // Troque a versão a cada atualização do app
-const V = 'painel-v31';
+const V = 'painel-v32';
 const ARQ = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 // cache:'reload' evita guardar uma cópia velha vinda do cache do navegador
@@ -30,8 +30,9 @@ self.addEventListener('fetch', e => {
   if (rede) {
     e.respondWith(
       fetch(e.request, { cache: 'no-store' })
-        .then(r => { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); return r; })
-        .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+        // guarda pelo endereço sem ?parâmetros: texto compartilhado com o app não fica no cache
+        .then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(u.pathname, c)); } return r; })
+        .catch(() => caches.match(u.pathname).then(r => r || caches.match('index.html')))
     );
   } else {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
