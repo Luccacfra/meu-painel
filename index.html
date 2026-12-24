@@ -698,6 +698,18 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 .swc{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:10px;justify-items:center}.swc button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--k);border:0}.swc button[aria-pressed=true],.swc-mais.on{outline:3px solid var(--ink);outline-offset:2px}
 .swc-mais{position:relative;width:34px;height:34px;border-radius:50%;background:var(--k);border:1.5px dashed var(--mut);display:grid;place-items:center;color:var(--mut);font-weight:700;margin:0;cursor:pointer}.swc-mais.on{border:0;color:transparent}.swc-mais input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cc{transition:none}}
+/* backup v31 */
+.bk-bts{display:flex;gap:10px;flex-wrap:wrap}.bk-bts button{flex:1 1 140px}
+.bk-ok{background:var(--hero);border-radius:14px;padding:12px 14px;margin-top:14px}.bk-ok b{display:block}.bk-ok span{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.bk-warn{color:var(--claret)}.bk-err{color:var(--claret);font-weight:600}
+.bk-file{display:flex;align-items:center;justify-content:center;min-height:48px;margin:14px 0 0;border:1px dashed var(--mut);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;position:relative;overflow:hidden}
+.bk-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bk-file:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.bk-tab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.bk-tab th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:4px 6px}
+.bk-tab td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.bk-tab td:first-child,.bk-tab th:first-child{text-align:left;padding-left:0}.bk-tab td:nth-child(2){font-weight:700}
+.bk-col{flex-direction:column;margin-top:12px}.bk-col button{flex:none;width:100%}
+.bk-seg button{white-space:nowrap;font-size:14px;padding:0 6px}
+.bk-link{display:block;margin-top:12px;padding:0;min-height:44px;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-weight:600}
 </style>
 </head>
 <body>
@@ -722,7 +734,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='30 · 24/12';
+const VERSAO='31 · 24/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 // cores vivas (primeira linha) e cores sóbrias (segunda)
@@ -1262,7 +1274,7 @@ function telaFin(){
   </div>
   <div class="month"><button id="mAnt" aria-label="Mês anterior"${noInicio?' disabled':''}>‹</button><strong>${nomeMes}</strong><button id="mProx" aria-label="Próximo mês">›</button></div>
   ${kpi}
-  ${k===atual?cardTetos(h):''}${avisos}${k===atual?(()=>{const f=f2Sugs(!!avisos);return f+confLembretes(!!avisos||!!f)})():''}${sal}${k===atual?f2Linha():''}${prev}
+  ${k===atual?cardTetos(h):''}${avisos}${k===atual?(()=>{const f=f2Sugs(!!avisos),c=confLembretes(!!avisos||!!f);return f+c+bkLembrete(!!avisos||!!f||!!c)})():''}${sal}${k===atual?f2Linha():''}${prev}
   <h2>Gastos ${graf==='mes'?'mês a mês':graf==='cal'?'no calendário':'dia a dia'}</h2>${graf==='cal'?f2Cal(k):grafico(k)}
   <h2>Para onde foi o dinheiro</h2>
   <div class="donut">${rosca(porCat,total)}<div>${cats||'<p class="mut">Sem gastos neste mês.</p>'}</div></div>
@@ -2129,7 +2141,7 @@ function telaInv(){
   return `${cab('Investimentos')}${subnavI}
   <div class="hero${S.ocultar?' priv':''}"><p>Total investido hoje (bruto)</p><div class="big sens">${brl(tot)}</div>
   <p style="font-size:14px;opacity:.9">CDI usado: ${String(S.cdi).replace('.',',')}% a.a. · referência ${fmtData(S.cdiData)}</p></div>
-  ${confLembretes(false)}${i2Topo()}${reserva}${metas}
+  ${confLembretes(false)}${bkLembrete(confPendentes().length>0)}${i2Topo()}${reserva}${metas}
   <h2>Aplicações</h2>${cards||'<div class="empty"><p><b>Nenhum investimento ainda.</b></p><p class="mut">Cadastre o cofrinho, o investimento travado até fevereiro e o saldo em conta.</p></div>'}
   <button class="pri" id="novoInv" style="width:100%;margin-top:6px">+ Novo investimento</button>
   <p class="note">Valores estimados: o banco arredonda diariamente, então pode haver diferença de centavos.</p>
@@ -3665,6 +3677,7 @@ function telaAj(){
   return `${cab('Ajustes')}
   <h2>Tema</h2>
   <div class="seg" id="segTema">${['auto','claro','escuro'].map(t=>`<button type="button" data-tema="${t}" aria-pressed="${S.tema===t}">${NOME_TEMA[t]}</button>`).join('')}</div>
+  ${bkSecao()}
   <h2>Som e vibração ao tocar</h2>
   <div class="seg" id="segSom">${[['off','Sem som'],['suave','Suave'],['clique','Clique']].map(([k,n])=>`<button type="button" data-som="${k}" aria-pressed="${(S.som||'off')===k}">${n}</button>`).join('')}</div>
   ${'vibrate' in navigator?`<div class="seg" style="margin-top:8px">${[['0','Sem vibrar'],['1','Vibrar de leve']].map(([k,n])=>`<button type="button" data-vib="${k}" aria-pressed="${(S.vib?'1':'0')===k}">${n}</button>`).join('')}</div>`:''}
@@ -3701,10 +3714,6 @@ function telaAj(){
   <div class="list" style="margin-top:10px">${S.atalhos.map((a,i)=>`<div class="it"><div class="grow"><b>${esc(a.n)}</b><div class="mut">${esc(a.cat)}</div></div><button data-delat="${i}">Remover</button></div>`).join('')}</div>
   <div class="two" style="margin-top:10px"><input id="novoAt" placeholder="Nome (ex.: Farmácia)"><select id="novoAtCat" aria-label="Categoria do atalho">${S.cats.map(c=>`<option>${esc(c.n)}</option>`).join('')}</select></div>
   <button class="pri" id="addAt" style="margin-top:10px">Adicionar atalho</button>
-  <h2>Backup</h2>
-  <p class="mut">Seus dados ficam só neste aparelho. Exporte de vez em quando e guarde o arquivo no Drive.</p>
-  <div class="row" style="margin-top:10px"><button class="pri" id="exp">Exportar dados</button><label class="ghost" for="imp" style="margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;cursor:pointer">Importar</label><input id="imp" type="file" accept="application/json" hidden></div>
-  <p class="note" id="bkMsg"></p>
   <h2>Versão do app</h2>
   <p class="mut">Versão ${VERSAO}. Se uma novidade não apareceu, toque abaixo. Seus dados não são apagados.</p>
   <button class="ghost" id="atualizar" style="width:100%;margin-top:10px">Buscar atualização</button>`;
@@ -3733,6 +3742,193 @@ function badge(){
   bd.parentElement[n?'setAttribute':'removeAttribute']('aria-label','Trabalho, '+n+' pendente'+(n>1?'s':''));
 }
 
+// ===== backup v31 =====
+// backup em arquivo (opcionalmente cifrado com senha) e restauração com prévia e desfazer
+const BK_ANTES='meuPainel.antes',BK_IT=250000;
+IC.bk='<path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>';
+if(!S.bkDesde){const ts=S.lanc.map(l=>l.ts).filter(Number.isFinite);let d=hoje();if(ts.length){const x=new Date(Math.min(...ts));d=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}S.bkDesde=d<hoje()?d:hoje();salvar()}
+let bkArq=null,bkLido=null,bkRaw=null;
+const bkB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const bkDe64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bkDataLonga=s=>dt(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+const bkLocal=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const bkTemDados=()=>S.lanc.length>=5||S.inv.length>0||S.tarefas.length>0;
+const bkCripto=()=>!!(window.crypto&&crypto.subtle);
+async function bkChave(senha,salt,uso){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:BK_IT,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,uso);
+}
+async function bkCifra(txt,senha){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await bkChave(senha,salt,['encrypt']),new TextEncoder().encode(txt));
+  return {salt:bkB64(salt),iv:bkB64(iv),ct:bkB64(new Uint8Array(ct))};
+}
+async function bkDecifra(o,senha){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bkDe64(o.iv)},await bkChave(senha,bkDe64(o.salt),['decrypt']),bkDe64(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const bkValido=d=>!!d&&typeof d==='object'&&!Array.isArray(d)&&(Array.isArray(d.lanc)||Array.isArray(d.cats));
+const bkN=a=>Array.isArray(a)?a.length:0;
+const bkConta=d=>[['Lançamentos',bkN(d.lanc)],['Investimentos',bkN(d.inv)],['Tarefas',bkN(d.tarefas)],['Sessões de estudo',bkN(d.estudo?.sessoes)],['Contas e cartões',bkN(d.contas)+bkN(d.cartoes)]];
+const bkAntes=()=>{try{const a=JSON.parse(localStorage.getItem(BK_ANTES));return a&&bkValido(a.dados)?a:null}catch(e){return null}};
+const bkSeg=()=>`<div class="seg bk-seg" id="bkDias">${[7,15,30,0].map(n=>`<button type="button" data-bkd="${n}" aria-pressed="${(S.bkDias??7)===n}">${n?n+' dias':'Nunca'}</button>`).join('')}</div>`;
+const bkErr=t=>{const e=$('#bkErr');if(e){e.textContent=t||'';e.hidden=!t}};
+
+// ---------- fazer backup ----------
+function bkAbrir(){
+  bkArq=null;
+  const cr=bkCripto();
+  frm.innerHTML=`<h2 style="margin-top:0">Fazer backup</h2>
+   <p class="mut">Gera um arquivo com todos os seus dados. Guarde no Drive, no WhatsApp ou no e-mail.</p>
+   <div id="bkPasso">
+   ${cr?`<label for="bkS1">Senha (opcional)</label><input id="bkS1" type="password" autocomplete="new-password" placeholder="Deixe em branco para não usar">
+   <label for="bkS2">Repita a senha</label><input id="bkS2" type="password" autocomplete="new-password">`:''}
+   <p class="note bk-av" id="bkAv"></p>
+   <label>Me lembrar de fazer backup a cada</label>${bkSeg()}
+   <p class="note bk-err" id="bkErr" role="alert" hidden></p>
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" data-bk="fechar">Cancelar</button><button type="button" class="pri" data-bk="gerar">Gerar backup</button></div>
+   </div>`;
+  bkAviso();
+  frm.onsubmit=e=>{e.preventDefault();bkGerar()};
+  dlg.showModal();
+}
+function bkAviso(){
+  const a=$('#bkAv');if(!a)return;const s=$('#bkS1')?.value||'';
+  a.classList.toggle('bk-warn',!s);
+  a.textContent=!bkCripto()?'Este navegador não permite senha. Sem senha, quem tiver o arquivo consegue ler seus dados.':s?'Anote a senha. Sem ela não tem como abrir o backup, e ninguém consegue recuperá-la.':'Sem senha: quem tiver o arquivo consegue ler seus dados (valores, contas, tarefas).';
+}
+async function bkGerar(){
+  const s1=$('#bkS1')?.value||'',s2=$('#bkS2')?.value||'';
+  if(s1!==s2){bkErr('As duas senhas não são iguais.');$('#bkS2').focus();return}
+  bkErr('');const b=frm.querySelector('[data-bk="gerar"]');b.disabled=true;b.textContent='Gerando…';
+  try{
+    const h=hoje(),dados={...S,bkUlt:h};delete dados.bkAdia;
+    const pac={app:'meu-painel',v:1,criado:new Date().toISOString(),cifrado:!!s1,dados:s1?await bkCifra(JSON.stringify(dados),s1):dados};
+    const txt=JSON.stringify(pac),nome='meu-painel-backup-'+h+'.json';
+    bkArq={nome,txt,cifrado:!!s1,h,
+      json:new File([txt],nome,{type:'application/json'}),
+      // o Chrome do Android não compartilha .json; o .txt vai junto e o app restaura do mesmo jeito
+      txtf:new File([txt],nome.replace(/\.json$/,'.txt'),{type:'text/plain'})};
+    bkArq.share=navigator.canShare?.({files:[bkArq.json]})?bkArq.json:navigator.canShare?.({files:[bkArq.txtf]})?bkArq.txtf:null;
+    bkPronto();
+  }catch(e){b.disabled=false;b.textContent='Gerar backup';bkErr('Não deu para gerar o backup. Tente de novo.')}
+}
+function bkPronto(msg){
+  const a=bkArq,kb=Math.max(1,Math.round(a.txt.length/1024));
+  $('#bkPasso').innerHTML=`<div class="bk-ok"><b>${msg?'Backup feito':'Backup pronto'}</b><span>${esc(a.nome)} · ${kb} KB · ${a.cifrado?'protegido com senha':'sem senha'}</span></div>
+   ${msg?`<p class="note">${msg}</p>`:''}
+   <div class="bk-bts bk-col">${a.share?'<button type="button" class="pri" data-bk="enviar">Enviar (Drive, WhatsApp…)</button>':''}<button type="button" class="${a.share?'ghost':'pri'}" data-bk="baixar">Baixar arquivo</button></div>
+   <p class="note bk-err" id="bkErr" role="alert" hidden></p>
+   ${a.share?'<p class="note">Em Enviar, escolha Drive ou mande para você mesmo no WhatsApp ou e-mail.</p>':'<p class="note">O arquivo vai para a pasta de downloads. Depois, guarde uma cópia no Drive.</p>'}
+   <div class="row" style="margin-top:14px"><span style="flex:1"></span><button type="button" class="ghost" data-bk="fechar">${msg?'Fechar':'Cancelar'}</button></div>`;
+  frm.onsubmit=e=>e.preventDefault();
+}
+function bkFeito(){if(!bkArq)return;S.bkUlt=bkArq.h;delete S.bkAdia;salvar();bkPronto('Guarde esse arquivo num lugar seguro. Próximo lembrete em '+((S.bkDias??7)||'—')+((S.bkDias??7)?' dias.':''));}
+async function bkEnviar(){
+  try{await navigator.share({files:[bkArq.share],title:'Backup do Meu painel'});bkFeito()}
+  catch(e){if(e?.name!=='AbortError')bkErr('Não deu para enviar. Use Baixar arquivo.')}
+}
+function bkBaixar(){
+  const u=URL.createObjectURL(bkArq.json),a=document.createElement('a');a.href=u;a.download=bkArq.nome;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),30000);bkFeito();
+}
+
+// ---------- restaurar ----------
+function bkAbrirRest(){
+  bkLido=null;bkRaw=null;
+  frm.innerHTML=`<h2 style="margin-top:0">Restaurar backup</h2>
+   <p class="mut">Escolha o arquivo meu-painel-backup que você guardou (no Drive, WhatsApp, e-mail ou downloads).</p>
+   <label class="bk-file" for="bkF">Escolher arquivo<input id="bkF" type="file" accept=".json,.txt,application/json,text/plain"></label>
+   <div id="bkPasso"></div>
+   <p class="note bk-err" id="bkErr" role="alert" hidden></p>
+   <div class="row" style="margin-top:18px"><span style="flex:1"></span><button type="button" class="ghost" data-bk="fechar">Cancelar</button></div>`;
+  frm.onsubmit=e=>{e.preventDefault();if($('#bkSen'))bkAbrirSenha()};
+  dlg.showModal();
+}
+async function bkLer(f){
+  bkErr('');$('#bkPasso').innerHTML='';bkLido=null;
+  let o;try{o=JSON.parse(await f.text())}catch(e){return bkErr('Não deu para ler esse arquivo. Ele pode estar corrompido ou não ser um backup do Meu painel.')}
+  // arquivo do "Exportar dados" antigo: os dados direto, sem envelope
+  if(o&&o.app!=='meu-painel'&&bkValido(o))o={app:'meu-painel',v:1,criado:'',cifrado:false,dados:o};
+  if(!o||o.app!=='meu-painel')return bkErr('Esse arquivo não é um backup do Meu painel.');
+  if(o.v>1)return bkErr('Esse backup é de uma versão mais nova do app. Atualize o app em Ajustes e tente de novo.');
+  bkRaw=o;
+  if(o.cifrado){
+    if(!o.dados?.salt||!o.dados?.iv||!o.dados?.ct)return bkErr('O arquivo está incompleto ou corrompido.');
+    if(!bkCripto())return bkErr('Este navegador não consegue abrir backups com senha.');
+    $('#bkPasso').innerHTML=`<label for="bkSen">Este backup tem senha</label><input id="bkSen" type="password" autocomplete="current-password" placeholder="Senha do backup">
+     <button type="button" class="pri" data-bk="senha" style="width:100%;margin-top:10px">Abrir backup</button>`;
+    setTimeout(()=>$('#bkSen')?.focus(),50);return;
+  }
+  if(!bkValido(o.dados))return bkErr('O arquivo está incompleto ou corrompido.');
+  bkLido={criado:o.criado,dados:o.dados};bkPrevia();
+}
+async function bkAbrirSenha(){
+  const s=$('#bkSen').value;if(!s){$('#bkSen').focus();return}
+  const b=frm.querySelector('[data-bk="senha"]');b.disabled=true;b.textContent='Abrindo…';bkErr('');
+  let d;try{d=await bkDecifra(bkRaw.dados,s)}catch(e){b.disabled=false;b.textContent='Abrir backup';$('#bkSen').select();return bkErr('Senha incorreta. Confira e tente de novo.')}
+  if(!bkValido(d)){b.disabled=false;b.textContent='Abrir backup';return bkErr('O arquivo está incompleto ou corrompido.')}
+  bkLido={criado:bkRaw.criado,dados:d};bkPrevia();
+}
+function bkPrevia(){
+  const c=bkLido.criado?new Date(bkLido.criado):null,ok=c&&!isNaN(c);
+  const nb=bkConta(bkLido.dados),na=bkConta(S);
+  $('#bkPasso').innerHTML=`<div class="bk-ok"><b>Backup ${ok?'de '+c.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+', '+c.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'sem data'}</b><span>Confira o que tem nele antes de continuar.</span></div>
+   <table class="bk-tab"><thead><tr><th></th><th>No backup</th><th>Agora</th></tr></thead><tbody>${nb.map(([n,v],i)=>`<tr><td>${n}</td><td>${v}</td><td>${na[i][1]}</td></tr>`).join('')}</tbody></table>
+   ${S.onbOk?'<p class="note bk-warn">Os dados atuais deste celular serão substituídos pelos do backup. Se mudar de ideia, dá para desfazer em Ajustes.</p>':''}
+   <button type="button" class="neg" data-bk="subst" style="width:100%;margin-top:12px">Substituir meus dados</button>`;
+}
+function bkAplica(){
+  const d=bkLido.dados,c=bkLido.criado?new Date(bkLido.criado):null;
+  if(c&&!isNaN(c)){const k=bkLocal(c);if(!d.bkUlt||d.bkUlt<k)d.bkUlt=k}
+  if(S.onbOk){try{localStorage.setItem(BK_ANTES,JSON.stringify({em:new Date().toISOString(),dados:S}))}
+    catch(e){return bkErr('Não há espaço para guardar uma cópia dos dados atuais. Faça um backup deles antes e tente de novo.')}}
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){return bkErr('Não deu para salvar os dados neste celular (sem espaço).')}
+  S=d;location.reload();
+}
+function bkDesfaz(){
+  const a=bkAntes();if(!a)return;
+  try{localStorage.setItem(KEY,JSON.stringify(a.dados));localStorage.removeItem(BK_ANTES)}catch(e){return}
+  S=a.dados;location.reload();
+}
+
+// ---------- telas ----------
+function bkSecao(){
+  const u=S.bkUlt,a=bkAntes(),d=u?diasCorridos(u,hoje()):0;
+  return `<h2>Backup</h2>
+  <div class="list"><div class="it"><div class="grow"><b>Último backup</b><div class="mut">${u?bkDataLonga(u)+' · '+(d===0?'hoje':d===1?'ontem':'faz '+d+' dias'):'Você ainda não fez backup'}</div></div></div></div>
+  <div class="bk-bts" style="margin-top:10px"><button type="button" class="pri" data-bk="abrir">Fazer backup</button><button type="button" class="ghost" data-bk="rest">Restaurar</button></div>
+  ${a?`<button type="button" class="ghost" data-bk="desfaz" style="width:100%;margin-top:8px">Desfazer restauração</button><p class="note">Volta os dados que estavam aqui antes de restaurar (${esc(new Date(a.em).toLocaleDateString('pt-BR'))}).</p>`:''}
+  <p class="note">Seus dados ficam só neste celular, dentro do navegador. Se limpar os dados do navegador ou trocar de celular, eles somem. O arquivo de backup é a sua cópia: guarde no Drive, WhatsApp ou e-mail e restaure aqui quando precisar.</p>`;
+}
+function bkLembrete(semTitulo){
+  const h=hoje(),n=S.bkDias??7;
+  if(!n||!bkTemDados()||(S.bkAdia&&S.bkAdia>h)||diasCorridos(S.bkDesde||h,h)<3)return '';
+  const d=S.bkUlt?diasCorridos(S.bkUlt,h):null;if(d!=null&&d<n)return '';
+  return `${semTitulo?'':'<h2>Pra ficar de olho</h2>'}<div class="list f2-sugs bk-lem"><div class="f2-sug">${ico('bk','var(--teal)')}<div class="grow"><div class="t1">Fazer backup</div>
+    <div class="t2">${d!=null?'Faz '+d+' dias desde o último backup':'Você nunca fez backup'}. Leva 10 segundos.</div>
+    <div class="f2-sb"><button type="button" class="pri" data-bk="abrir">Fazer backup</button><button type="button" class="ghost" data-bk="adia">Depois</button></div></div></div></div>`;
+}
+const bkOnb=()=>`<button type="button" class="bk-link" data-bk="rest">Já usava o app? Restaurar backup</button>`;
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-bk],[data-bkd]');if(!t)return;
+  if(t.dataset.bkd!=null){S.bkDias=+t.dataset.bkd;salvar();t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  const k=t.dataset.bk;
+  if(k==='abrir')bkAbrir();
+  if(k==='rest')bkAbrirRest();
+  if(k==='fechar'){dlg.close();if(S.onbOk)render()}
+  if(k==='gerar')bkGerar();
+  if(k==='enviar')bkEnviar();
+  if(k==='baixar')bkBaixar();
+  if(k==='senha')bkAbrirSenha();
+  if(k==='subst'){if(t.dataset.arm)bkAplica();else{t.dataset.arm=1;t.textContent='Toque de novo para substituir'}}
+  if(k==='desfaz'){if(t.dataset.arm)bkDesfaz();else{t.dataset.arm=1;t.textContent='Toque de novo para desfazer'}}
+  if(k==='adia'){S.bkAdia=somaDiasF(hoje(),3);salvar();render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='bkF'&&e.target.files[0])bkLer(e.target.files[0])});
+document.addEventListener('input',e=>{if(e.target.id==='bkS1')bkAviso()});
+
 // ---------- primeiro uso ----------
 const BANCOS=['Nubank','Itaú','Bradesco','Banco do Brasil','Caixa','Santander','Inter','Mercado Pago','C6 Bank','PicPay','Sicoob','Sicredi'];
 const PASSOS=['bancos','cartoes','vales','trab','est'];
@@ -3759,7 +3955,7 @@ function telaOnb(){
   if(passo==='est'){corpo=`<h2>Você estuda?</h2><p class="mut">Faculdade, curso, concurso, idioma… A aba Estudos organiza matérias, revisões e provas.</p>${sn('oEs',o.est)}
     ${o.est===false?'<p class="note">A aba Estudos fica escondida. Dá pra mostrar de novo em Ajustes.</p>':''}`;pode=o.est!=null}
   return `<div class="o-top"><p class="mut">Passo ${o.p+1} de ${PASSOS.length}</p><div class="o-dots">${PASSOS.map((_,i)=>`<i class="${i<=o.p?'on':''}"></i>`).join('')}</div>
-    ${o.p===0?'<h1>Bem-vindo! Vamos deixar o app do seu jeito.</h1><p class="mut">Leva um minuto. Tudo fica salvo só neste celular.</p>':''}</div>
+    ${o.p===0?'<h1>Bem-vindo! Vamos deixar o app do seu jeito.</h1><p class="mut">Leva um minuto. Tudo fica salvo só neste celular.</p>'+bkOnb():''}</div>
     <div class="inv o-box">${corpo}</div>
     <div class="row" style="margin-top:16px">${o.p?'<button type="button" class="ghost" id="oVolta">Voltar</button>':''}<span style="flex:1"></span><button type="button" class="pri" id="oVai"${pode?'':' disabled'}>${o.p===PASSOS.length-1?'Começar':'Continuar'}</button></div>`;
 }
