@@ -1,5 +1,5 @@
 // Troque a versão a cada atualização do app
-const V = 'painel-v32';
+const V = 'painel-v33';
 const ARQ = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 // cache:'reload' evita guardar uma cópia velha vinda do cache do navegador

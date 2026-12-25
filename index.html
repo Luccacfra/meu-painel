@@ -759,7 +759,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='32 · 24/12';
+const VERSAO='33 · 25/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 // cores vivas (primeira linha) e cores sóbrias (segunda)
@@ -1616,7 +1616,7 @@ function ler(nome,buf){
   return csv(txt);
 }
 // ---- texto compartilhado (comprovante, e-mail, notificação) ----
-const LB_OUT=/^(para|destinatario|recebedor|favorecido|estabelecimento|nome do recebedor|quem recebeu|loja|beneficiario|restaurante|pago a|dados do recebedor)\b/;
+const LB_OUT=/^(para|destinatario|destino(?=\s*:|$)|recebedor|favorecido|estabelecimento|nome do recebedor|quem recebeu|loja|beneficiario|restaurante|pago a|dados do recebedor)\b/;
 const LB_IN=/^(de|remetente|pagador|quem pagou|quem enviou|origem|nome do pagador|dados do pagador)\b/;
 const MARCAS=[[/uber\s*eats/,'Uber Eats'],[/ifood/,'iFood'],[/\buber\b/,'Uber'],[/\b99\s?(app|pop|food|taxi)\b|corrida (na|da) 99/,'99'],[/rappi/,'Rappi'],[/mercado livre/,'Mercado Livre'],[/shopee/,'Shopee'],[/amazon/,'Amazon'],[/\bze delivery\b/,'Zé Delivery']];
 function share(title,text,url,hj){
@@ -1640,7 +1640,7 @@ function share(title,text,url,hj){
   for(let i=0;i<L.length&&!desc;i++){const s=sa(L[i]),mm=s.match(LB);if(!mm)continue;
     let rest=L[i].slice(mm[0].length).replace(/^\s*[:\-–]\s*/,'').trim();
     if(curto.test(mm[1])&&rest&&!/^\s*[:\-–]/.test(L[i].slice(mm[0].length)))continue;
-    if(!ok(rest)){rest='';for(let j=i+1;j<Math.min(L.length,i+3);j++){if(LB_OUT.test(sa(L[j]))||LB_IN.test(sa(L[j])))break;if(ok(L[j])){rest=L[j];break}}}
+    if(!ok(rest)){rest='';for(let j=i+1;j<Math.min(L.length,i+4);j++){if(LB_OUT.test(sa(L[j]))||LB_IN.test(sa(L[j])))break;const v=L[j].replace(/^(nome( completo)?|razao social|raz[aã]o social)\s*:?\s*/i,'');if(ok(v)){rest=v;break}}}
     desc=rest}
   if(!desc){const r=(tipo==='in'?/\bde\s+([A-ZÀ-Ú][\wÀ-ú'&.\- ]{2,50})/g:/\b(?:para|pra)\s+([A-ZÀ-Ú][\wÀ-ú'&.\- ]{2,50})/g);while((m=r.exec(J))&&!desc)if(ok(m[1]))desc=m[1]}
   if(!desc&&(m=J.match(/(?:compra|aprovada)[^\n]*?\s(?:em|no|na)\s+([A-Z0-9][^\n]*?)(?=\s+(?:para|no valor|em \d|aprovad)|\s*$)/im)))desc=m[1];
