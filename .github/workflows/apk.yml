@@ -75,7 +75,7 @@ jobs:
         working-directory: app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
 
       - name: Conferir o APK
         working-directory: app/android
@@ -86,6 +86,7 @@ jobs:
           "$BT/aapt2" dump badging "$APK" | head -5
           "$BT/aapt2" dump permissions "$APK"
           echo "receivers:"; "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -A3 'E: receiver' | grep -oE 'name\([^)]*\)="[^"]*"' | grep -E '\.(PainelWidget|[A-Za-z]+Receiver|[A-Za-z]+Publisher)"' || true
+          echo "compartilhar (SEND):"; "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -oE '"android\.intent\.action\.SEND[A-Z_]*"|mimeType\([^)]*\)="[^"]*"'
           "$BT/apksigner" verify --print-certs "$APK" | grep -E 'DN|SHA-256'
           cp "$APK" "$GITHUB_WORKSPACE/meu-painel.apk"
 
