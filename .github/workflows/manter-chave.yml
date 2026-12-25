@@ -1,0 +1,19 @@
+# Mantém viva a chave que assina o APK: o GitHub apaga caches sem uso por 7 dias.
+# Duas vezes por semana dispara o apk.yml (branch apk) só para tocar no cache da chave.
+name: Manter chave do APK
+on:
+  schedule:
+    - cron: '17 13 * * 1,4'
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  tocar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar apk.yml em modo só-chave
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST repos/${{ github.repository }}/actions/workflows/apk.yml/dispatches \
+            -f ref=apk -f 'inputs[so_chave]=true'
