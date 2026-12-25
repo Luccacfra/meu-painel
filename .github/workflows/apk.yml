@@ -5,16 +5,47 @@ on:
     branches: [apk]
     paths: ['app/**', '.github/workflows/apk.yml']
   workflow_dispatch:
+    inputs:
+      so_chave:
+        description: 'Só tocar no cache da chave de assinatura (sem build)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
-  group: apk
+  # o toque semanal na chave não cancela um build em andamento
+  group: apk-${{ inputs.so_chave && 'chave' || 'build' }}
   cancel-in-progress: true
 
 jobs:
+  # disparado toda semana pelo main: ler o cache mantém a chave viva (o GitHub apaga cache sem uso há 7 dias)
+  chave:
+    if: ${{ inputs.so_chave }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ler o cache da chave
+        id: c
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/painel-chave
+          key: painel-chave-v1
+      - name: Resultado
+        env:
+          HIT: ${{ steps.c.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = "true" ] && [ -f ~/painel-chave/painel.jks ]; then
+            echo "Chave encontrada no cache painel-chave-v1 (último acesso renovado)."
+          else
+            echo "::error::Cache painel-chave-v1 não encontrado: o próximo build cria uma chave nova e o APK não instala por cima."
+            exit 1
+          fi
+
   build:
+    if: ${{ !inputs.so_chave }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
