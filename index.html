@@ -759,7 +759,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='33 · 25/12';
+const VERSAO='34 · 26/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 // cores vivas (primeira linha) e cores sóbrias (segunda)
@@ -860,7 +860,8 @@ if(!S.cdiHist||typeof S.cdiHist!=='object')S.cdiHist={};
 const cdiFixo=()=>Math.pow(1+S.cdi/100,1/252)-1;
 const dmenos=k=>{const d=dt(k);d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 // D+1 (Mercado Pago): o rendimento de cada dia útil aparece na manhã do dia útil seguinte; dinheiro que entra em fim de semana começa a render na segunda
-const ehD1=v=>v.d1!=null?!!v.d1:v.teto>0;
+// cofrinho/conta (IR já descontado) credita no dia útil seguinte; CDB do Mercado Pago atualiza todo dia, até no fim de semana
+const ehD1=v=>v.d1!=null?!!v.d1:v.liqIR>0;
 const dmais=k=>{const d=dt(k);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 let cacheFat={};
 // fator acumulado de (ini, fim]: cada dia útil rende o CDI do dia útil anterior
