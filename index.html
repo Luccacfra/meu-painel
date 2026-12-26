@@ -759,7 +759,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='35 · 26/12';
+const VERSAO='36 · 26/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 // cores vivas (primeira linha) e cores sóbrias (segunda)
@@ -1628,7 +1628,12 @@ function share(title,text,url,hj){
   const tipo=/(recebid[oa]|voce recebeu|recebeu (um |uma )?(pix|transferencia|dinheiro)|recebimento|deposito recebido|credito em conta)/.test(n)&&!/(enviad[oa]|voce (pagou|enviou|transferiu)|compra aprovada|pedido)/.test(n)?'in':'out';
   // valor: o mais provável é o que vem depois de "valor"/"total"/"R$"
   const cands=[],reA=/R\$\s*-?\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![\d])/g,reB=/(?<![\d.,R$])(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})(?![\d])/g;let m;
-  while(m=reA.exec(J))cands.push({i:m.index,v:num(m[1]),rs:1});
+  // Mercado Pago mostra os centavos pequenos no alto (R$ 6⁹⁰): a leitura da imagem vira "R$ 6 90" ou "R$ 690"
+  const mpOcr=/mercado ?pago/.test(n);
+  while(m=reA.exec(J)){let v=num(m[1]);const sem=!/[.,]\d{1,2}$/.test(m[1]);
+    const esp=J.slice(m.index+m[0].length).match(/^ (\d{2})(?!\d)/);
+    if(sem&&esp)v=v+(+esp[1])/100;else if(sem&&mpOcr&&m[1].replace(/\D/g,'').length>=3)v=v/100;
+    cands.push({i:m.index,v,rs:1})}
   while(m=reB.exec(J))if(!cands.some(c=>Math.abs(c.i-m.index)<6))cands.push({i:m.index,v:num(m[1]),rs:0});
   let valor='';
   if(cands.length){for(const c of cands){const ini=J.lastIndexOf('\n',c.i-1)+1,ant=sa(J.slice(ini,c.i)),pl=sa(L[J.slice(0,ini).split('\n').length-2]||'');
