@@ -759,7 +759,7 @@ body.onb nav,body.onb #fab,body.onb #btnTarefa{display:none!important}
 
 <script>
 {
-const VERSAO='34 · 26/12';
+const VERSAO='35 · 26/12';
 // ---------- dados ----------
 const KEY='meuPainel.v1';
 // cores vivas (primeira linha) e cores sóbrias (segunda)
@@ -894,7 +894,9 @@ function calcPoup(v,ate){
 function calcInv(v,ate){
   if(v.tipo==='poup')return calcPoup(v,ate);
   const fim=v.venc&&v.venc<ate?v.venc:ate;
-  const D1=ehD1(v)&&!(v.venc&&v.venc<ate),fimC=D1?dmenos(ultUtilAntes(fim)):fim,iniC=k=>D1?dmenos(k):k;
+  // o dia da aplicação já rende e o rendimento aparece no dia seguinte:
+  // cofrinho/conta só credita em dia útil; CDB atualiza todo dia (até sábado mostra o rendimento de sexta)
+  const D1=ehD1(v)&&!(v.venc&&v.venc<ate),fimC=v.venc&&v.venc<ate?fim:D1?dmenos(ultUtilAntes(fim)):dmenos(fim),iniC=k=>dmenos(k);
   const cdiDia=cdiFixo(),pa=v.pctAcima||100;
   const lotes=[{data:v.data,valor:v.valor}].concat(v.apo||[]).filter(l=>l.data<=ate);
   const totP=lotes.reduce((s,l)=>s+l.valor,0),q=v.teto>0&&totP>v.teto?v.teto/totP:1;
@@ -4819,8 +4821,8 @@ function abrirInv(v){
    <div class="two i-cdi"><div><label for="it">Teto da taxa (R$, opcional)</label><input id="it" inputmode="decimal" value="${n(v.teto)}" placeholder="ex.: 5000"></div>
    <div><label for="ia">% do CDI acima do teto</label><input id="ia" inputmode="decimal" value="${n(v.pctAcima)}"></div></div>
    ${ed?'':`<label>O dinheiro saiu de alguma conta agora?</label>${pick('ico','-',['-'])}<p class="note">Se ele já estava investido, deixe em "Não saiu de conta".</p>`}
-   <div class="i-cdi"><label>Quando o rendimento aparece</label><div class="seg" id="id1"><button type="button" data-d="1">No dia útil seguinte</button><button type="button" data-d="0">No mesmo dia</button></div>
-   <p class="note">Mercado Pago (cofrinho e conta): no dia útil seguinte, de madrugada. Dinheiro que entra no fim de semana só começa a render na segunda.</p></div>
+   <div class="i-cdi"><label>Quando o rendimento aparece</label><div class="seg" id="id1"><button type="button" data-d="1">No dia útil seguinte</button><button type="button" data-d="0">No dia seguinte, todo dia</button></div>
+   <p class="note">Mercado Pago: o cofrinho e a conta creditam no dia útil seguinte, de madrugada. O CDB atualiza todo dia, até no fim de semana (no sábado já aparece o rendimento de sexta).</p></div>
    <div class="i-cdi"><label>O rendimento já vem sem Imposto de Renda?</label><div class="chips" id="ilq">${[['0','Não'],['22.5','Sim, 22,5%'],['20','Sim, 20%'],['17.5','Sim, 17,5%'],['15','Sim, 15%']].map(([k,t])=>`<button type="button" data-q="${k}">${t}</button>`).join('')}</div>
    <p class="note">No cofrinho do Mercado Pago o IR já sai de cada rendimento, e o resgate vem sem desconto. A taxa depende de há quanto tempo o dinheiro está lá: até 6 meses 22,5%, até 1 ano 20%, até 2 anos 17,5%, mais que isso 15%.</p></div>
    <label>Faz parte da reserva de emergência?</label><div class="seg" id="irs"><button type="button" data-r="1" aria-pressed="${!!v.reserva}">Sim</button><button type="button" data-r="0" aria-pressed="${!v.reserva}">Não</button></div>
