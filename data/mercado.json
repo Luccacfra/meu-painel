@@ -1,93 +1,93 @@
 {
- "atualizado": "2026-12-26T02:23:25Z",
+ "atualizado": "2026-12-28T21:28:18Z",
  "indices": {
   "ibov": {
-   "pontos": 166987,
-   "var": 0.63,
-   "var12m": 4.07,
-   "data": "2026-12-23"
+   "pontos": 166997,
+   "var": 0.01,
+   "var12m": 4.05,
+   "data": "2026-12-28"
   }
  },
  "ativos": {
   "BOVA11": {
    "nome": "ETF Ibovespa",
-   "preco": 164.69,
-   "var": 0.94,
-   "var12m": 4.61,
-   "data": "2026-12-23"
+   "preco": 164.8,
+   "var": 0.07,
+   "var12m": 4.69,
+   "data": "2026-12-28"
   },
   "IVVB11": {
    "nome": "ETF S&P 500 (EUA)",
-   "preco": 470.5,
-   "var": 0.55,
-   "var12m": 9.55,
-   "data": "2026-12-23"
+   "preco": 476.72,
+   "var": 1.32,
+   "var12m": 10.08,
+   "data": "2026-12-28"
   },
   "SMAL11": {
    "nome": "ETF Small Caps",
-   "preco": 98.77,
-   "var": -0.06,
-   "var12m": -11.5,
-   "data": "2026-12-23"
+   "preco": 98.58,
+   "var": -0.19,
+   "var12m": -11.51,
+   "data": "2026-12-28"
   },
   "HASH11": {
    "nome": "ETF Criptomoedas",
-   "preco": 35.0,
-   "var": -0.57,
-   "var12m": -46.71,
-   "data": "2026-12-23"
+   "preco": 36.1,
+   "var": 3.14,
+   "var12m": -45.43,
+   "data": "2026-12-28"
   },
   "MXRF11": {
    "nome": "FII Maxi Renda",
-   "preco": 8.8,
-   "var": 2.09,
-   "var12m": -7.66,
-   "data": "2026-12-23"
+   "preco": 8.83,
+   "var": 0.34,
+   "var12m": -7.54,
+   "data": "2026-12-28"
   },
   "KNRI11": {
    "nome": "FII Kinea Renda",
-   "preco": 157.96,
-   "var": 1.78,
-   "var12m": 1.2,
-   "data": "2026-12-23"
+   "preco": 154.86,
+   "var": -1.96,
+   "var12m": -2.49,
+   "data": "2026-12-28"
   },
   "HGLG11": {
    "nome": "FII CSHG Logística",
-   "preco": 148.72,
-   "var": 1.23,
-   "var12m": -6.17,
-   "data": "2026-12-23"
+   "preco": 147.8,
+   "var": -0.62,
+   "var12m": -6.1,
+   "data": "2026-12-28"
   },
   "PETR4": {
    "nome": "Petrobras PN",
-   "preco": 41.04,
-   "var": 0.59,
-   "var12m": 35.4,
-   "data": "2026-12-23"
+   "preco": 41.63,
+   "var": 1.44,
+   "var12m": 35.47,
+   "data": "2026-12-28"
   },
   "VALE3": {
    "nome": "Vale ON",
-   "preco": 55.1,
-   "var": 0.29,
-   "var12m": -24.42,
-   "data": "2026-12-23"
+   "preco": 55.22,
+   "var": 0.22,
+   "var12m": -23.43,
+   "data": "2026-12-28"
   },
   "ITUB4": {
    "nome": "Itaú Unibanco PN",
-   "preco": 39.23,
-   "var": 0.95,
-   "var12m": 0.36,
-   "data": "2026-12-23"
+   "preco": 39.34,
+   "var": 0.28,
+   "var12m": 0.92,
+   "data": "2026-12-28"
   }
  },
  "cdi": {
   "aa": 13.65,
   "dia": 0.050788,
-  "data": "2026-12-23"
+  "data": "2026-12-24"
  },
  "selic": {
   "meta": 13.75,
-  "data": "2026-12-26"
+  "data": "2026-12-28"
  },
  "ipca": {
   "m12": 4.82,
@@ -95,8 +95,8 @@
   "ref": "2026-11"
  },
  "tr": {
-  "mes": 0.1686,
-  "data": "2026-12-23"
+  "mes": 0.1392,
+  "data": "2026-12-24"
  },
  "tesouro": [
   {
@@ -640,7 +640,5 @@
    "inicio": "2044-01-15"
   }
  ],
- "falhas": [
-  "tesouro"
- ]
+ "falhas": []
 }
