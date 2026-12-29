@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-28T21:28:18Z",
+ "atualizado": "2026-12-29T04:11:49Z",
  "indices": {
   "ibov": {
    "pontos": 166997,
@@ -11,30 +11,30 @@
  "ativos": {
   "BOVA11": {
    "nome": "ETF Ibovespa",
-   "preco": 164.8,
-   "var": 0.07,
-   "var12m": 4.69,
+   "preco": 164.58,
+   "var": -0.07,
+   "var12m": 4.55,
    "data": "2026-12-28"
   },
   "IVVB11": {
    "nome": "ETF S&P 500 (EUA)",
-   "preco": 476.72,
-   "var": 1.32,
-   "var12m": 10.08,
+   "preco": 475.77,
+   "var": 1.12,
+   "var12m": 9.86,
    "data": "2026-12-28"
   },
   "SMAL11": {
    "nome": "ETF Small Caps",
-   "preco": 98.58,
-   "var": -0.19,
-   "var12m": -11.51,
+   "preco": 98.35,
+   "var": -0.43,
+   "var12m": -11.71,
    "data": "2026-12-28"
   },
   "HASH11": {
    "nome": "ETF Criptomoedas",
-   "preco": 36.1,
-   "var": 3.14,
-   "var12m": -45.43,
+   "preco": 36.05,
+   "var": 3.0,
+   "var12m": -45.5,
    "data": "2026-12-28"
   },
   "MXRF11": {
@@ -87,7 +87,7 @@
  },
  "selic": {
   "meta": 13.75,
-  "data": "2026-12-28"
+  "data": "2026-12-29"
  },
  "ipca": {
   "m12": 4.82,
