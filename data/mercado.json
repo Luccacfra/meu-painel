@@ -1,93 +1,93 @@
 {
- "atualizado": "2026-12-29T18:43:29Z",
+ "atualizado": "2026-12-30T18:24:21Z",
  "indices": {
   "ibov": {
-   "pontos": 168177,
-   "var": 0.71,
-   "var12m": 4.79,
-   "data": "2026-12-29"
+   "pontos": 168164,
+   "var": -0.04,
+   "var12m": 4.37,
+   "data": "2026-12-30"
   }
  },
  "ativos": {
   "BOVA11": {
    "nome": "ETF Ibovespa",
-   "preco": 165.86,
-   "var": 0.78,
-   "var12m": 5.37,
-   "data": "2026-12-29"
+   "preco": 165.81,
+   "var": -0.03,
+   "var12m": 4.94,
+   "data": "2026-12-30"
   },
   "IVVB11": {
    "nome": "ETF S&P 500 (EUA)",
-   "preco": 474.32,
-   "var": -0.3,
-   "var12m": 9.52,
-   "data": "2026-12-29"
+   "preco": 474.25,
+   "var": 0.01,
+   "var12m": 11.8,
+   "data": "2026-12-30"
   },
   "SMAL11": {
    "nome": "ETF Small Caps",
-   "preco": 99.4,
-   "var": 1.07,
-   "var12m": -10.77,
-   "data": "2026-12-29"
+   "preco": 99.54,
+   "var": 0.29,
+   "var12m": -11.48,
+   "data": "2026-12-30"
   },
   "HASH11": {
    "nome": "ETF Criptomoedas",
-   "preco": 35.7,
-   "var": -0.97,
-   "var12m": -46.03,
-   "data": "2026-12-29"
+   "preco": 36.18,
+   "var": 1.66,
+   "var12m": -44.97,
+   "data": "2026-12-30"
   },
   "MXRF11": {
    "nome": "FII Maxi Renda",
-   "preco": 8.87,
-   "var": 0.45,
-   "var12m": -7.12,
-   "data": "2026-12-29"
+   "preco": 8.85,
+   "var": -0.78,
+   "var12m": -7.23,
+   "data": "2026-12-30"
   },
   "KNRI11": {
    "nome": "FII Kinea Renda",
-   "preco": 156.83,
-   "var": 1.27,
-   "var12m": -1.25,
-   "data": "2026-12-29"
+   "preco": 155.86,
+   "var": -1.67,
+   "var12m": 1.34,
+   "data": "2026-12-30"
   },
   "HGLG11": {
    "nome": "FII CSHG Logística",
-   "preco": 149.05,
-   "var": 0.85,
-   "var12m": -5.3,
-   "data": "2026-12-29"
+   "preco": 148.1,
+   "var": -1.08,
+   "var12m": -6.0,
+   "data": "2026-12-30"
   },
   "PETR4": {
    "nome": "Petrobras PN",
-   "preco": 42.22,
-   "var": 1.42,
-   "var12m": 37.39,
-   "data": "2026-12-29"
+   "preco": 41.77,
+   "var": -0.81,
+   "var12m": 35.53,
+   "data": "2026-12-30"
   },
   "VALE3": {
    "nome": "Vale ON",
-   "preco": 54.83,
-   "var": -0.71,
-   "var12m": -23.97,
-   "data": "2026-12-29"
+   "preco": 54.6,
+   "var": -0.44,
+   "var12m": -24.12,
+   "data": "2026-12-30"
   },
   "ITUB4": {
    "nome": "Itaú Unibanco PN",
-   "preco": 39.33,
-   "var": -0.03,
-   "var12m": 0.9,
-   "data": "2026-12-29"
+   "preco": 39.35,
+   "var": 0.08,
+   "var12m": 0.31,
+   "data": "2026-12-30"
   }
  },
  "cdi": {
   "aa": 13.65,
   "dia": 0.050788,
-  "data": "2026-12-28"
+  "data": "2026-12-29"
  },
  "selic": {
   "meta": 13.75,
-  "data": "2026-12-29"
+  "data": "2026-12-30"
  },
  "ipca": {
   "m12": 4.82,
@@ -95,8 +95,8 @@
   "ref": "2026-11"
  },
  "tr": {
-  "mes": 0.1705,
-  "data": "2026-12-28"
+  "mes": 0.1707,
+  "data": "2026-12-29"
  },
  "tesouro": [
   {
@@ -104,541 +104,543 @@
    "tipo": "selic",
    "venc": "2027-03-01",
    "taxa": 0.07,
-   "preco": 20602.8,
-   "min": 206.03,
-   "data": "2026-12-28"
+   "preco": 20613.27,
+   "min": 206.13,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Selic 2028",
    "tipo": "selic",
    "venc": "2028-03-01",
    "taxa": 0.05,
-   "preco": 20593.92,
-   "min": 205.94,
-   "data": "2026-12-28"
+   "preco": 20604.34,
+   "min": 206.04,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Selic 2029",
    "tipo": "selic",
    "venc": "2029-03-01",
    "taxa": 0.06,
-   "preco": 20579.85,
-   "min": 205.8,
-   "data": "2026-12-28"
+   "preco": 20590.03,
+   "min": 205.9,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Selic 2031",
    "tipo": "selic",
    "venc": "2031-03-01",
    "taxa": 0.11,
-   "preco": 20513.52,
-   "min": 205.14,
-   "data": "2026-12-28"
+   "preco": 20524.21,
+   "min": 205.24,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado 2027",
    "tipo": "pre",
    "venc": "2027-01-01",
    "taxa": 13.48,
-   "preco": 998.49,
-   "min": 39.94,
-   "data": "2026-12-28"
+   "preco": 998.99,
+   "min": 39.96,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado com Juros Semestrais 2027",
    "tipo": "pre",
    "venc": "2027-01-01",
-   "taxa": 13.67,
-   "preco": 1047.21,
-   "min": 31.42,
-   "data": "2026-12-28"
+   "taxa": 13.69,
+   "preco": 1047.74,
+   "min": 31.43,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado 2028",
    "tipo": "pre",
    "venc": "2028-01-01",
-   "taxa": 13.48,
-   "preco": 880.32,
-   "min": 35.21,
-   "data": "2026-12-28"
+   "taxa": 13.5,
+   "preco": 880.61,
+   "min": 35.22,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado 2029",
    "tipo": "pre",
    "venc": "2029-01-01",
-   "taxa": 13.43,
-   "preco": 777.99,
-   "min": 31.12,
-   "data": "2026-12-28"
+   "taxa": 13.49,
+   "preco": 777.56,
+   "min": 31.1,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado com Juros Semestrais 2029",
    "tipo": "pre",
    "venc": "2029-01-01",
-   "taxa": 13.32,
-   "preco": 995.62,
-   "min": 39.82,
-   "data": "2026-12-28"
+   "taxa": 13.38,
+   "preco": 995.19,
+   "min": 39.81,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado 2031",
    "tipo": "pre",
    "venc": "2031-01-01",
-   "taxa": 13.72,
-   "preco": 599.46,
-   "min": 35.97,
-   "data": "2026-12-28"
+   "taxa": 13.8,
+   "preco": 598.09,
+   "min": 35.89,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado com Juros Semestrais 2031",
    "tipo": "pre",
    "venc": "2031-01-01",
-   "taxa": 13.67,
-   "preco": 945.43,
-   "min": 37.82,
-   "data": "2026-12-28"
+   "taxa": 13.75,
+   "preco": 943.8,
+   "min": 37.75,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado 2032",
    "tipo": "pre",
    "venc": "2032-01-01",
-   "taxa": 13.85,
-   "preco": 524.14,
-   "min": 31.45,
-   "data": "2026-12-28"
+   "taxa": 13.92,
+   "preco": 522.81,
+   "min": 31.37,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado com Juros Semestrais 2033",
    "tipo": "pre",
    "venc": "2033-01-01",
-   "taxa": 13.91,
-   "preco": 901.7,
-   "min": 36.07,
-   "data": "2026-12-28"
+   "taxa": 13.98,
+   "preco": 899.79,
+   "min": 35.99,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado com Juros Semestrais 2035",
    "tipo": "pre",
    "venc": "2035-01-01",
-   "taxa": 13.98,
-   "preco": 871.06,
-   "min": 34.84,
-   "data": "2026-12-28"
+   "taxa": 14.05,
+   "preco": 868.77,
+   "min": 34.75,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Prefixado com Juros Semestrais 2037",
    "tipo": "pre",
    "venc": "2037-01-01",
-   "taxa": 13.99,
-   "preco": 848.41,
-   "min": 33.94,
-   "data": "2026-12-28"
+   "taxa": 14.04,
+   "preco": 846.7,
+   "min": 33.87,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ 2029",
    "tipo": "ipca",
    "venc": "2029-05-15",
-   "taxa": 6.89,
-   "preco": 4108.32,
-   "min": 41.08,
-   "data": "2026-12-28"
+   "taxa": 6.94,
+   "preco": 4105.85,
+   "min": 41.06,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2030",
    "tipo": "ipca",
    "venc": "2030-08-15",
-   "taxa": 7.05,
-   "preco": 4764.57,
-   "min": 47.65,
-   "data": "2026-12-28"
+   "taxa": 7.1,
+   "preco": 4759.82,
+   "min": 47.6,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ 2032",
    "tipo": "ipca",
    "venc": "2032-08-15",
-   "taxa": 7.36,
-   "preco": 3228.98,
-   "min": 32.29,
-   "data": "2026-12-28"
+   "taxa": 7.42,
+   "preco": 3220.55,
+   "min": 32.21,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2032",
    "tipo": "ipca",
    "venc": "2032-08-15",
-   "taxa": 7.3,
-   "preco": 4642.94,
-   "min": 46.43,
-   "data": "2026-12-28"
+   "taxa": 7.36,
+   "preco": 4633.11,
+   "min": 46.33,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ 2035",
    "tipo": "ipca",
    "venc": "2035-05-15",
-   "taxa": 7.38,
-   "preco": 2657.24,
-   "min": 53.14,
-   "data": "2026-12-28"
+   "taxa": 7.44,
+   "preco": 2646.29,
+   "min": 52.93,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2035",
    "tipo": "ipca",
    "venc": "2035-05-15",
-   "taxa": 7.33,
-   "preco": 4469.42,
-   "min": 44.69,
-   "data": "2026-12-28"
+   "taxa": 7.39,
+   "preco": 4455.38,
+   "min": 44.55,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2037",
    "tipo": "ipca",
    "venc": "2037-05-15",
-   "taxa": 7.34,
-   "preco": 4405.32,
-   "min": 44.05,
-   "data": "2026-12-28"
+   "taxa": 7.4,
+   "preco": 4388.79,
+   "min": 43.89,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ 2040",
    "tipo": "ipca",
    "venc": "2040-08-15",
-   "taxa": 7.26,
-   "preco": 1858.47,
-   "min": 37.17,
-   "data": "2026-12-28"
+   "taxa": 7.36,
+   "preco": 1836.09,
+   "min": 36.72,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2040",
    "tipo": "ipca",
    "venc": "2040-08-15",
-   "taxa": 7.26,
-   "preco": 4420.35,
-   "min": 44.2,
-   "data": "2026-12-28"
+   "taxa": 7.35,
+   "preco": 4389.33,
+   "min": 43.89,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ 2045",
    "tipo": "ipca",
    "venc": "2045-05-15",
-   "taxa": 7.21,
-   "preco": 1347.36,
-   "min": 40.42,
-   "data": "2026-12-28"
+   "taxa": 7.27,
+   "preco": 1334.34,
+   "min": 40.03,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2045",
    "tipo": "ipca",
    "venc": "2045-05-15",
-   "taxa": 7.23,
-   "preco": 4277.13,
-   "min": 42.77,
-   "data": "2026-12-28"
+   "taxa": 7.29,
+   "preco": 4253.53,
+   "min": 42.54,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ 2050",
    "tipo": "ipca",
    "venc": "2050-08-15",
-   "taxa": 7.21,
-   "preco": 936.93,
-   "min": 37.48,
-   "data": "2026-12-28"
+   "taxa": 7.25,
+   "preco": 929.23,
+   "min": 37.17,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2050",
    "tipo": "ipca",
    "venc": "2050-08-15",
-   "taxa": 7.23,
-   "preco": 4280.74,
-   "min": 42.81,
-   "data": "2026-12-28"
+   "taxa": 7.28,
+   "preco": 4259.31,
+   "min": 42.59,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2055",
    "tipo": "ipca",
    "venc": "2055-05-15",
-   "taxa": 7.2,
-   "preco": 4183.1,
-   "min": 41.83,
-   "data": "2026-12-28"
+   "taxa": 7.24,
+   "preco": 4165.2,
+   "min": 41.65,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro IPCA+ com Juros Semestrais 2060",
    "tipo": "ipca",
    "venc": "2060-08-15",
-   "taxa": 7.22,
-   "preco": 4209.83,
-   "min": 42.1,
-   "data": "2026-12-28"
+   "taxa": 7.26,
+   "preco": 4191.31,
+   "min": 41.91,
+   "data": "2026-12-29"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2030",
    "tipo": "renda",
    "venc": "2049-12-15",
-   "taxa": 7.27,
-   "preco": 2101.25,
-   "min": 42.02,
-   "data": "2026-12-28",
+   "taxa": 7.34,
+   "preco": 2087.74,
+   "min": 41.75,
+   "data": "2026-12-29",
    "inicio": "2030-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2035",
    "tipo": "renda",
    "venc": "2054-12-15",
-   "taxa": 7.25,
-   "preco": 1486.87,
-   "min": 44.61,
-   "data": "2026-12-28",
+   "taxa": 7.31,
+   "preco": 1474.67,
+   "min": 44.24,
+   "data": "2026-12-29",
    "inicio": "2035-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2040",
    "tipo": "renda",
    "venc": "2059-12-15",
-   "taxa": 7.21,
-   "preco": 1058.1,
-   "min": 31.74,
-   "data": "2026-12-28",
+   "taxa": 7.25,
+   "preco": 1050.52,
+   "min": 31.52,
+   "data": "2026-12-29",
    "inicio": "2040-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2045",
    "tipo": "renda",
    "venc": "2064-12-15",
-   "taxa": 7.2,
-   "preco": 750.53,
-   "min": 30.02,
-   "data": "2026-12-28",
+   "taxa": 7.22,
+   "preco": 747.33,
+   "min": 37.37,
+   "data": "2026-12-29",
    "inicio": "2045-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2050",
    "tipo": "renda",
    "venc": "2069-12-15",
-   "taxa": 7.19,
-   "preco": 532.78,
-   "min": 31.97,
-   "data": "2026-12-28",
+   "taxa": 7.21,
+   "preco": 530.02,
+   "min": 31.8,
+   "data": "2026-12-29",
    "inicio": "2050-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2055",
    "tipo": "renda",
    "venc": "2074-12-15",
-   "taxa": 7.2,
-   "preco": 376.04,
-   "min": 30.08,
-   "data": "2026-12-28",
+   "taxa": 7.21,
+   "preco": 374.99,
+   "min": 33.75,
+   "data": "2026-12-29",
    "inicio": "2055-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2060",
    "tipo": "renda",
    "venc": "2079-12-15",
-   "taxa": 7.21,
-   "preco": 265.15,
-   "min": 31.82,
-   "data": "2026-12-28",
+   "taxa": 7.22,
+   "preco": 264.28,
+   "min": 31.71,
+   "data": "2026-12-29",
    "inicio": "2060-01-15"
   },
   {
    "nome": "Tesouro Renda+ Aposentadoria Extra 2065",
    "tipo": "renda",
    "venc": "2084-12-15",
-   "taxa": 7.21,
-   "preco": 187.6,
-   "min": 30.02,
-   "data": "2026-12-28",
+   "taxa": 7.22,
+   "preco": 186.9,
+   "min": 31.77,
+   "data": "2026-12-29",
    "inicio": "2065-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2026",
    "tipo": "educa",
    "venc": "2030-12-15",
-   "taxa": 6.75,
-   "preco": 3385.59,
-   "min": 33.86,
-   "data": "2026-12-28",
+   "taxa": 6.79,
+   "preco": 3384.84,
+   "min": 33.85,
+   "data": "2026-12-29",
    "inicio": "2026-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2027",
    "tipo": "educa",
    "venc": "2031-12-15",
-   "taxa": 6.9,
-   "preco": 4089.92,
-   "min": 40.9,
-   "data": "2026-12-28",
+   "taxa": 6.95,
+   "preco": 4087.47,
+   "min": 40.87,
+   "data": "2026-12-29",
    "inicio": "2027-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2028",
    "tipo": "educa",
    "venc": "2032-12-15",
-   "taxa": 7.11,
-   "preco": 3802.39,
-   "min": 38.02,
-   "data": "2026-12-28",
+   "taxa": 7.16,
+   "preco": 3798.39,
+   "min": 37.98,
+   "data": "2026-12-29",
    "inicio": "2028-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2029",
    "tipo": "educa",
    "venc": "2033-12-15",
-   "taxa": 7.22,
-   "preco": 3535.69,
-   "min": 35.36,
-   "data": "2026-12-28",
+   "taxa": 7.28,
+   "preco": 3528.94,
+   "min": 35.29,
+   "data": "2026-12-29",
    "inicio": "2029-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2030",
    "tipo": "educa",
    "venc": "2034-12-15",
-   "taxa": 7.29,
-   "preco": 3286.96,
-   "min": 32.87,
-   "data": "2026-12-28",
+   "taxa": 7.35,
+   "preco": 3278.87,
+   "min": 32.79,
+   "data": "2026-12-29",
    "inicio": "2030-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2031",
    "tipo": "educa",
    "venc": "2035-12-15",
-   "taxa": 7.34,
-   "preco": 3055.52,
-   "min": 30.56,
-   "data": "2026-12-28",
+   "taxa": 7.4,
+   "preco": 3046.31,
+   "min": 30.46,
+   "data": "2026-12-29",
    "inicio": "2031-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2032",
    "tipo": "educa",
    "venc": "2036-12-15",
-   "taxa": 7.37,
-   "preco": 2841.81,
-   "min": 56.84,
-   "data": "2026-12-28",
+   "taxa": 7.43,
+   "preco": 2831.68,
+   "min": 56.63,
+   "data": "2026-12-29",
    "inicio": "2032-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2033",
    "tipo": "educa",
    "venc": "2037-12-15",
-   "taxa": 7.38,
-   "preco": 2645.86,
-   "min": 52.92,
-   "data": "2026-12-28",
+   "taxa": 7.44,
+   "preco": 2634.97,
+   "min": 52.7,
+   "data": "2026-12-29",
    "inicio": "2033-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2034",
    "tipo": "educa",
    "venc": "2038-12-15",
-   "taxa": 7.37,
-   "preco": 2467.66,
-   "min": 49.35,
-   "data": "2026-12-28",
+   "taxa": 7.43,
+   "preco": 2456.14,
+   "min": 49.12,
+   "data": "2026-12-29",
    "inicio": "2034-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2035",
    "tipo": "educa",
    "venc": "2039-12-15",
-   "taxa": 7.35,
-   "preco": 2304.05,
-   "min": 46.08,
-   "data": "2026-12-28",
+   "taxa": 7.42,
+   "preco": 2289.83,
+   "min": 45.8,
+   "data": "2026-12-29",
    "inicio": "2035-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2036",
    "tipo": "educa",
    "venc": "2040-12-15",
-   "taxa": 7.33,
-   "preco": 2151.6,
-   "min": 43.03,
-   "data": "2026-12-28",
+   "taxa": 7.41,
+   "preco": 2134.69,
+   "min": 42.69,
+   "data": "2026-12-29",
    "inicio": "2036-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2037",
    "tipo": "educa",
    "venc": "2041-12-15",
-   "taxa": 7.3,
-   "preco": 2012.22,
-   "min": 40.24,
-   "data": "2026-12-28",
+   "taxa": 7.39,
+   "preco": 1992.62,
+   "min": 39.85,
+   "data": "2026-12-29",
    "inicio": "2037-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2038",
    "tipo": "educa",
    "venc": "2042-12-15",
-   "taxa": 7.28,
-   "preco": 1880.6,
-   "min": 37.61,
-   "data": "2026-12-28",
+   "taxa": 7.36,
+   "preco": 1863.03,
+   "min": 37.26,
+   "data": "2026-12-29",
    "inicio": "2038-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2039",
    "tipo": "educa",
    "venc": "2043-12-15",
-   "taxa": 7.25,
-   "preco": 1760.43,
-   "min": 35.21,
-   "data": "2026-12-28",
+   "taxa": 7.34,
+   "preco": 1740.37,
+   "min": 34.81,
+   "data": "2026-12-29",
    "inicio": "2039-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2040",
    "tipo": "educa",
    "venc": "2044-12-15",
-   "taxa": 7.24,
-   "preco": 1644.3,
-   "min": 32.89,
-   "data": "2026-12-28",
+   "taxa": 7.32,
+   "preco": 1626.51,
+   "min": 32.53,
+   "data": "2026-12-29",
    "inicio": "2040-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2041",
    "tipo": "educa",
    "venc": "2045-12-15",
-   "taxa": 7.23,
-   "preco": 1536.23,
-   "min": 30.72,
-   "data": "2026-12-28",
+   "taxa": 7.3,
+   "preco": 1520.78,
+   "min": 30.42,
+   "data": "2026-12-29",
    "inicio": "2041-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2042",
    "tipo": "educa",
    "venc": "2046-12-15",
-   "taxa": 7.22,
-   "preco": 1435.62,
-   "min": 43.07,
-   "data": "2026-12-28",
+   "taxa": 7.28,
+   "preco": 1422.55,
+   "min": 42.68,
+   "data": "2026-12-29",
    "inicio": "2042-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2043",
    "tipo": "educa",
    "venc": "2047-12-15",
-   "taxa": 7.22,
-   "preco": 1339.68,
-   "min": 40.19,
-   "data": "2026-12-28",
+   "taxa": 7.27,
+   "preco": 1329.01,
+   "min": 39.87,
+   "data": "2026-12-29",
    "inicio": "2043-01-15"
   },
   {
    "nome": "Tesouro Educa+ 2044",
    "tipo": "educa",
    "venc": "2048-12-15",
-   "taxa": 7.21,
-   "preco": 1252.4,
-   "min": 37.57,
-   "data": "2026-12-28",
+   "taxa": 7.26,
+   "preco": 1241.84,
+   "min": 37.26,
+   "data": "2026-12-29",
    "inicio": "2044-01-15"
   }
  ],
- "falhas": []
+ "falhas": [
+  "ipca"
+ ]
 }
