@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-31T18:36:34Z",
+ "atualizado": "2027-01-01T02:37:28Z",
  "indices": {
   "ibov": {
    "pontos": 168104,
@@ -87,7 +87,7 @@
  },
  "selic": {
   "meta": 13.75,
-  "data": "2026-12-31"
+  "data": "2027-01-01"
  },
  "ipca": {
   "m12": 4.82,
@@ -133,24 +133,6 @@
    "taxa": 0.11,
    "preco": 20545.05,
    "min": 205.45,
-   "data": "2026-12-30"
-  },
-  {
-   "nome": "Tesouro Prefixado 2027",
-   "tipo": "pre",
-   "venc": "2027-01-01",
-   "taxa": 13.53,
-   "preco": 999.49,
-   "min": 39.98,
-   "data": "2026-12-30"
-  },
-  {
-   "nome": "Tesouro Prefixado com Juros Semestrais 2027",
-   "tipo": "pre",
-   "venc": "2027-01-01",
-   "taxa": 13.71,
-   "preco": 1048.27,
-   "min": 31.45,
    "data": "2026-12-30"
   },
   {
